@@ -1,30 +1,96 @@
 {
   "_como_editar": "Cada bloco { } é um botão, na ordem em que aparece. titulo = texto do botão; sub = linha menor (opcional); url = para onde leva; imagem = miniatura (opcional); destaque = true mostra a imagem grande; ativo = false esconde sem apagar. O botão 'Quem somos?' usa o campo texto (cada item da lista é um parágrafo).",
   "perfil": {
-    "nome": "Nação Pirata",
-    "bio": "🏴‍☠️ Fã-clube | Pirataria ⮂ BaianaSystem",
-    "foto": "perfis/nacaopirata.jpg",
+    "nome": "nAçÃo PiRatA",
+    "bio": "",
+    "foto": "",
     "redes": [
-      { "rede": "instagram", "url": "https://www.instagram.com/nacaopirata" },
-      { "rede": "x", "url": "https://x.com/nacaopirata" }
+      {
+        "rede": "instagram",
+        "url": "https://www.instagram.com/nacaopirata"
+      },
+      {
+        "rede": "x",
+        "url": "https://x.com/nacaopirata"
+      }
     ]
   },
   "links": [
-    { "ativo": true, "titulo": "SALA DA JUSTIÇA 2027 | CUPOM: NACAOPIRATA 🎟️", "url": "https://www.bilheteriadigital.com/enquanto-isso-na-sala-da-justica-2027-22-de-janeiro?c=156445", "imagem": "imagens/cupons/sala-justica-2027.jpg" },
-    { "ativo": true, "titulo": "🏴‍☠️ Quem somos? 🏴‍☠️", "tipo": "texto", "texto": [
-      "A Nação Pirata é uma rede de comunicação independente dedicada ao universo do BaianaSystem. Nascemos para conectar pessoas, fortalecer a comunidade e ampliar as conversas sobre cultura, território, coletividade e transformação social presentes na trajetória da banda.",
-      "Somos uma iniciativa criada por fãs e construída de forma voluntária e colaborativa. Produzimos conteúdos, divulgamos informações, registramos encontros e buscamos fortalecer uma comunidade ativa em torno da pirataria.",
-      "A Nação Pirata não é um projeto oficial do BaianaSystem e não possui vínculo institucional ou contato direto com a banda. Atuamos de forma independente, movidos pelo compromisso de construir uma comunicação que valorize esse universo e aproxime pessoas que acreditam na força da coletividade.",
-      "A Nação Pirata é feita por muitas mãos. 🏴‍☠️"
-    ] },
-    { "ativo": true, "titulo": "Agenda de shows", "url": "https://baianasystem.com.br/agenda", "imagem": "multidao.jpg" },
-    { "ativo": true, "titulo": "💬 Comunidade no WhatsApp", "sub": "Comunidade · Entrada livre", "url": "https://chat.whatsapp.com/CRXI6I1Y1mA8pSUlYQ172v", "imagem": "multidao2.jpg" },
-    { "ativo": true, "titulo": "O Mundo Dá Voltas Dando Voltas Pelo Mundo", "url": "https://orcd.co/dandovoltaspelomundo", "imagem": "capas/dando-voltas-pelo-mundo.jpg", "destaque": true },
-    { "ativo": true, "titulo": "Línguas e Léguas (Música da Série Original Prime Video Cangaço Novo)", "sub": "Álbum · BaianaSystem", "url": "https://open.spotify.com/album/74aUOoP7mbxuK9nFPPpilq", "icone": "spotify" },
-    { "ativo": true, "titulo": "Mixtape Pirata, Vol. 1 | LANÇAMENTO", "url": "https://open.spotify.com/album/0JWtsZpgFMFBDfhH6HJV6Y", "imagem": "capas/mixtape-pirata.jpg" },
-    { "ativo": true, "titulo": "📸 Siga nossa página no Instagram", "url": "https://www.instagram.com/nacaopirata", "imagem": "perfis/nacaopirata.jpg" },
-    { "ativo": true, "titulo": "Vencedor do Grammy Latino \"O Mundo Dá Voltas\". Ouça agora mesmo!", "url": "http://baianasystem.com.br/albuns/o-mundo-da-voltas", "imagem": "capas/o-mundo-da-voltas.jpg", "destaque": true },
-    { "ativo": true, "titulo": "Veja gravações no REC BaianaSystem", "url": "https://www.youtube.com/c/BaianaSSASystem", "imagem": "perfis/recbaianasystem.jpg" },
-    { "ativo": true, "titulo": "Ouça BaianaSystem no SoundCloud", "sub": "Playlist · Rogério Gomes", "url": "https://soundcloud.com/rog-rio-gomes-3/sets/baiana-system", "imagem": "capas/baianasystem.jpg" }
+    {
+      "ativo": true,
+      "titulo": "SALA DA JUSTIÇA 2027 | CUPOM: NACAOPIRATA 🎟️",
+      "url": "https://www.bilheteriadigital.com/enquanto-isso-na-sala-da-justica-2027-22-de-janeiro?c=156445",
+      "imagem": "imagens/cupons/sala-justica-2027.jpg"
+    },
+    {
+      "ativo": true,
+      "titulo": "🏴‍☠️ Quem somos? 🏴‍☠️",
+      "tipo": "texto",
+      "texto": [
+        "A Nação Pirata é uma rede de comunicação independente dedicada ao universo do BaianaSystem. Nascemos para conectar pessoas, fortalecer a comunidade e ampliar as conversas sobre cultura, território, coletividade e transformação social presentes na trajetória da banda.",
+        "Somos uma iniciativa criada por fãs e construída de forma voluntária e colaborativa. Produzimos conteúdos, divulgamos informações, registramos encontros e buscamos fortalecer uma comunidade ativa em torno da pirataria.",
+        "A Nação Pirata não é um projeto oficial do BaianaSystem e não possui vínculo institucional ou contato direto com a banda. Atuamos de forma independente, movidos pelo compromisso de construir uma comunicação que valorize esse universo e aproxime pessoas que acreditam na força da coletividade.",
+        "A Nação Pirata é feita por muitas mãos. 🏴‍☠️"
+      ]
+    },
+    {
+      "ativo": true,
+      "titulo": "Agenda de shows",
+      "url": "https://baianasystem.com.br/agenda",
+      "imagem": "multidao.jpg"
+    },
+    {
+      "ativo": true,
+      "titulo": "💬 Comunidade no WhatsApp",
+      "sub": "Comunidade · Entrada livre",
+      "url": "https://chat.whatsapp.com/CRXI6I1Y1mA8pSUlYQ172v",
+      "imagem": "multidao2.jpg"
+    },
+    {
+      "ativo": true,
+      "titulo": "O Mundo Dá Voltas Dando Voltas Pelo Mundo",
+      "url": "https://orcd.co/dandovoltaspelomundo",
+      "imagem": "capas/dando-voltas-pelo-mundo.jpg",
+      "destaque": true
+    },
+    {
+      "ativo": true,
+      "titulo": "Línguas e Léguas (Música da Série Original Prime Video Cangaço Novo)",
+      "sub": "Álbum · BaianaSystem",
+      "url": "https://open.spotify.com/album/74aUOoP7mbxuK9nFPPpilq",
+      "icone": "spotify"
+    },
+    {
+      "ativo": true,
+      "titulo": "Mixtape Pirata, Vol. 1 | LANÇAMENTO",
+      "url": "https://open.spotify.com/album/0JWtsZpgFMFBDfhH6HJV6Y",
+      "imagem": "capas/mixtape-pirata.jpg"
+    },
+    {
+      "ativo": false,
+      "titulo": "📸 Siga nossa página no Instagram",
+      "url": "https://www.instagram.com/nacaopirata",
+      "imagem": "perfis/nacaopirata.jpg"
+    },
+    {
+      "ativo": true,
+      "titulo": "Vencedor do Grammy Latino \"O Mundo Dá Voltas\". Ouça agora mesmo!",
+      "url": "http://baianasystem.com.br/albuns/o-mundo-da-voltas",
+      "imagem": "capas/o-mundo-da-voltas.jpg",
+      "destaque": true
+    },
+    {
+      "ativo": true,
+      "titulo": "Veja gravações no REC BaianaSystem",
+      "url": "https://www.youtube.com/c/BaianaSSASystem",
+      "imagem": "perfis/recbaianasystem.jpg"
+    },
+    {
+      "ativo": true,
+      "titulo": "Ouça BaianaSystem no SoundCloud",
+      "sub": "Playlist · Rogério Gomes",
+      "url": "https://soundcloud.com/rog-rio-gomes-3/sets/baiana-system",
+      "imagem": "capas/baianasystem.jpg"
+    }
   ]
 }
