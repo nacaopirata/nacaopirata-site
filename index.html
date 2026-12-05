@@ -1,5 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>/* rotas sem # : nacaopirata.com/sobre (cai para #sobre fora do site publicado) */
+(function(){var R=['home','sobre','cupons','comunidade','contato','conexoes','playlists','loja','blog','privacidade'];
+var PATH=/^https?:$/.test(location.protocol)&&/^\/[^\/]*\/?$/.test(location.pathname);
+window.ROTA=function(){var h=location.hash.slice(1);if(R.indexOf(h)>-1)return h;if(!PATH)return 'home';var p=location.pathname.replace(/^\/+|\/+$/g,'');return R.indexOf(p)>-1?p:'home'};
+window.HASH=function(){return '#'+ROTA()};
+function caminho(p){return p==='home'?'/':'/'+p}
+if(PATH){var r=ROTA();if(location.pathname!==caminho(r)||location.hash)history.replaceState(null,'',caminho(r)+location.search)}
+window.irPara=function(p){if(PATH){if(location.pathname!==caminho(p))history.pushState(null,'',caminho(p)+location.search);dispatchEvent(new Event('rotachange'))}else{location.hash=p}};
+addEventListener('popstate',function(){dispatchEvent(new Event('rotachange'))});
+addEventListener('hashchange',function(){if(PATH&&R.indexOf(location.hash.slice(1))>-1){history.replaceState(null,'',caminho(ROTA())+location.search)}dispatchEvent(new Event('rotachange'))});
+document.addEventListener('click',function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var p=a.getAttribute('href').slice(1);if(R.indexOf(p)<0)return;e.preventDefault();irPara(p)});
+})();</script>
 <title>Nação Pirata</title>
 <style>
 @font-face{font-family:'Double Tracker';src:url(DoubleTrackerGigantic.woff) format('woff');font-display:swap}
@@ -1002,17 +1013,17 @@ const $=id=>document.getElementById(id);
 let glowOn=true;
 function toggleGlow(){glowOn=!glowOn;pool.visible=glowOn;glowMeshes.forEach(m=>m.visible=glowOn);cloakMeshes.forEach(m=>m.visible=!glowOn)}
 
-function route(){const p=(location.hash||'#home').slice(1);const subs=[...document.querySelectorAll('#nav .sub a')].map(a=>a.dataset.p);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p||(a.dataset.p==='explorar'&&subs.includes(p))||(!['home','sobre','loja','blog','contato','explorar',...subs].includes(p)&&a.dataset.p==='home')))}
-addEventListener('hashchange',route);
+function route(){const p=HASH().slice(1);const subs=[...document.querySelectorAll('#nav .sub a')].map(a=>a.dataset.p);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p||(a.dataset.p==='explorar'&&subs.includes(p))||(!['home','sobre','loja','blog','contato','explorar',...subs].includes(p)&&a.dataset.p==='home')))}
+addEventListener('rotachange',route);
 // páginas internas: abrem por cima da home (a home pausa por baixo)
 let _pgScroll=0,_goTop=false;
 // links de HOME (menu/rodapé) levam ao topo; o voltar do navegador devolve ao ponto onde você estava
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#home"]');if(!a)return;_goTop=true;
-  if(!document.body.classList.contains('pg-open')&&(location.hash===''||location.hash==='#home')){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}},true);const PAGES={conexoes:document.getElementById('pg-conexoes'),cupons:document.getElementById('pg-cupons'),contato:document.getElementById('pg-contato'),comunidade:document.getElementById('pg-comunidade'),sobre:document.getElementById('pg-sobre')};
-function pageRoute(){const p=(location.hash||'#home').slice(1);const pg=PAGES[p];const open=document.body.classList.contains('pg-open');
+  if(!document.body.classList.contains('pg-open')&&(HASH()==='#home')){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}},true);const PAGES={conexoes:document.getElementById('pg-conexoes'),cupons:document.getElementById('pg-cupons'),contato:document.getElementById('pg-contato'),comunidade:document.getElementById('pg-comunidade'),sobre:document.getElementById('pg-sobre')};
+function pageRoute(){const p=HASH().slice(1);const pg=PAGES[p];const open=document.body.classList.contains('pg-open');
   if(pg){if(!open)_pgScroll=scrollY;const was=!pg.hidden&&open;Object.values(PAGES).forEach(x=>{if(x!==pg)x.hidden=true});pg.hidden=false;void pg.offsetWidth;document.body.classList.add('pg-open');document.body.dataset.pg=pg.id;if(!was)window.dispatchEvent(new Event('pageopen'))}
   else if(!pg&&open){document.body.classList.remove('pg-open','nav-hide');delete document.body.dataset.pg;Object.values(PAGES).forEach(x=>{x.hidden=true;x.scrollTop=0});scrollTo(0,_goTop?0:_pgScroll);_goTop=false}}
-addEventListener('hashchange',pageRoute);route();pageRoute();
+addEventListener('rotachange',pageRoute);route();pageRoute();
 const burger=document.getElementById('burger');
 // cabeçalho: some ao rolar para baixo, aparece ao rolar para cima
 (function(){
@@ -1023,7 +1034,7 @@ const burger=document.getElementById('burger');
   let ly=scrollY;addEventListener('scroll',()=>{const y=scrollY,dy=y-ly;ly=y;if(!B.classList.contains('pg-open'))onY(y,dy)},{passive:true});
   document.querySelectorAll('section.page').forEach(pg=>{let py=0;pg.addEventListener('scroll',()=>{const y=pg.scrollTop,dy=y-py;py=y;onY(y,dy)},{passive:true})});
   const show=()=>{B.classList.remove('nav-hide');acc=0;ly=scrollY};
-  addEventListener('pageopen',show);addEventListener('hashchange',show);
+  addEventListener('pageopen',show);addEventListener('rotachange',show);
 })();
 function setMenu(o){document.body.classList.toggle('menu-open',o);burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Fechar menu':'Abrir menu')}
 burger.addEventListener('click',()=>setMenu(!document.body.classList.contains('menu-open')));
@@ -1423,8 +1434,8 @@ const ARTISTAS=[
   addEventListener('keydown',e=>{if(!active)return;if(e.key==='Escape')unselect();if(e.key==='ArrowRight')off+=D*0.6;if(e.key==='ArrowLeft')off-=D*0.6});
   addEventListener('resize',()=>{if(active)layout()});
   addEventListener('pageopen',()=>{active=document.body.classList.contains('pg-open')&&!pg.hidden;if(active){layout();info.textContent=''}});
-  addEventListener('hashchange',()=>{active=(location.hash==='#conexoes')});
-  if(location.hash==='#conexoes'){active=true;layout()}
+  addEventListener('rotachange',()=>{active=(HASH()==='#conexoes')});
+  if(HASH()==='#conexoes'){active=true;layout()}
   tick();
 })();
 
@@ -1459,10 +1470,10 @@ const ARTISTAS=[
 
 // ===== Rodapé: ano atual e voltar ao topo =====
 (function(){const f=document.getElementById('rodape');if(!f)return;f.querySelector('.rd-ano').textContent=new Date().getFullYear();
-  f.querySelectorAll('a[href="#home"]').forEach(a=>a.addEventListener('click',e=>{if(location.hash===''||location.hash==='#home'){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}}))})();
+  f.querySelectorAll('a[href="#home"]').forEach(a=>a.addEventListener('click',e=>{if(HASH()==='#home'){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}}))})();
 
 // ===== Página Cupons: os dados ficam em cupons.json (fácil de editar); se não carregar, usa a cópia abaixo =====
-const CUPONS_PADRAO={"_como_editar": "Cada item da lista 'cupons' é um cupom. Copie um bloco inteiro { ... }, cole abaixo do último (separando com vírgula) e troque os textos. 'imagem' é o caminho de uma imagem quadrada (ex.: cupons/evento.jpg — envie a imagem para a pasta cupons) ou vazio. 'link' é o site onde o código é usado. 'ativo': false esconde o cupom sem apagar. 'instagram' é o @ do evento (sem o @ ou com, tanto faz).", "observacoes_padrao": ["Insira o código no checkout, antes de finalizar sua compra.", "Desconto válido enquanto durar a parceria ou até esgotar o lote, conforme regras do evento.", "A Nação Pirata apenas divulga o cupom: compras, entregas, trocas, reembolsos e alterações no evento são de responsabilidade da organização do evento e da plataforma de venda."], "cupons": [{"ativo": true, "desconto": "10%", "evento": "Enquanto Isso na Sala da Justiça 2027", "titulo": "", "data": "Sexta, 22 jan 2027", "horario": "21h", "local": "Pavilhão do Centro de Convenções", "cidade": "Olinda – PE", "instagram": "saladajustica", "codigo": "NACAOPIRATA", "link": "https://www.bilheteriadigital.com/enquanto-isso-na-sala-da-justica-2027-22-de-janeiro?c=156445", "imagem": "cupons/sala-justica-2027.jpg", "validade": "", "observacoes": []}]};
+const CUPONS_PADRAO={"_como_editar": "Cada item da lista 'cupons' é um cupom. Copie um bloco inteiro { ... }, cole abaixo do último (separando com vírgula) e troque os textos. 'imagem' é o caminho de uma imagem quadrada (ex.: imagens/cupons/evento.jpg — envie a imagem para a pasta imagens/cupons) ou vazio. 'link' é o site onde o código é usado. 'ativo': false esconde o cupom sem apagar. 'instagram' é o @ do evento (sem o @ ou com, tanto faz).", "observacoes_padrao": ["Insira o código no checkout, antes de finalizar sua compra.", "Desconto válido enquanto durar a parceria ou até esgotar o lote, conforme regras do evento.", "A Nação Pirata apenas divulga o cupom: compras, entregas, trocas, reembolsos e alterações no evento são de responsabilidade da organização do evento e da plataforma de venda."], "cupons": [{"ativo": true, "desconto": "10%", "evento": "Enquanto Isso na Sala da Justiça 2027", "titulo": "", "data": "Sexta, 22 jan 2027", "horario": "21h", "local": "Pavilhão do Centro de Convenções", "cidade": "Olinda – PE", "instagram": "saladajustica", "codigo": "NACAOPIRATA", "link": "https://www.bilheteriadigital.com/enquanto-isso-na-sala-da-justica-2027-22-de-janeiro?c=156445", "imagem": "imagens/cupons/sala-justica-2027.jpg", "validade": "", "observacoes": []}]};
 (function(){
   const pg=document.getElementById('pg-cupons');if(!pg)return;const list=pg.querySelector('.cu-list');let loaded=false;
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1498,7 +1509,7 @@ const CUPONS_PADRAO={"_como_editar": "Cada item da lista 'cupons' é um cupom. C
   const fo=document.getElementById('rodape');if(fo&&!pg.querySelector('.rodape')){const cl=fo.cloneNode(true);cl.id='rodape-cupons';cl.style.background='transparent';
     cl.querySelector('.rd-up').addEventListener('click',e=>{e.preventDefault();pg.scrollTo({top:0,behavior:'smooth'})});pg.appendChild(cl)}
   addEventListener('pageopen',()=>{if(!pg.hidden){load();pg.scrollTop=0}});
-  if(location.hash==='#cupons')load();
+  if(HASH()==='#cupons')load();
 })();
 
 // ===== Página Contato: formulário (FormSubmit -> e-mail da Nação) com plano B por e-mail =====
@@ -1539,7 +1550,7 @@ const COMUNIDADE={whatsapp:'https://chat.whatsapp.com/IiRHQfb5Qk13sMeNYwvC4z',vi
   const v=pg.querySelector('.cm-video');   // vídeo do celular (removido por enquanto; volta se o bloco .cm-phone voltar ao HTML)
   if(v&&COMUNIDADE.video){v.src=COMUNIDADE.video;v.addEventListener('loadeddata',()=>v.classList.add('on'),{once:true})}
   addEventListener('pageopen',()=>{if(!pg.hidden){pg.scrollTop=0;if(v&&v.src)v.play().catch(()=>{})}else if(v)v.pause()});
-  addEventListener('hashchange',()=>{if(v&&location.hash!=='#comunidade')v.pause()});
+  addEventListener('rotachange',()=>{if(v&&HASH()!=='#comunidade')v.pause()});
 })();
 
 // ===== Comunidade: mapa dos coletivos (edite a lista COLETIVOS para adicionar grupos) =====
@@ -1595,9 +1606,9 @@ const COLETIVOS={
     el.addEventListener('mousemove',e=>{const r=wrap.getBoundingClientRect();tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.textContent=UF[uf]||uf;tip.classList.add('on')});
     el.addEventListener('mouseleave',()=>tip.classList.remove('on'))});
   addEventListener('resize',()=>{if(ativo){limparLinha();clearTimeout(tmr);tmr=setTimeout(linha,200)}});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&ativo&&location.hash==='#comunidade')fechar()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&ativo&&HASH()==='#comunidade')fechar()});
   // a animação de entrada do mapa toca quando a página abre
-  addEventListener('pageopen',()=>{if(location.hash!=='#comunidade')return;fechar();ufs.forEach(e=>{e.style.animation='none';void e.getBoundingClientRect();e.style.animation=''})});
+  addEventListener('pageopen',()=>{if(HASH()!=='#comunidade')return;fechar();ufs.forEach(e=>{e.style.animation='none';void e.getBoundingClientRect();e.style.animation=''})});
 })();
 
 // ===== Início: vídeo da home (som liga/desliga); pausa quando uma página interna abre =====
@@ -1609,7 +1620,7 @@ const COLETIVOS={
   let vis=true;if('IntersectionObserver' in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;sync()},{threshold:0}).observe(sec);
   function sync(){const open=document.body.classList.contains('pg-open');   // fora da tela: pausa só se estiver sem som; com som ligado continua tocando
     if(open){v.pause();som(false)}else if(vis||!v.muted)v.play().catch(()=>{});else v.pause()}
-  addEventListener('pageopen',sync);addEventListener('hashchange',()=>setTimeout(sync,0));
+  addEventListener('pageopen',sync);addEventListener('rotachange',()=>setTimeout(sync,0));
 })();
 // ===== Página Sobre: rodapé e redimensiona a caveira ao abrir =====
 (function(){
@@ -1617,7 +1628,7 @@ const COLETIVOS={
   const fo=document.getElementById('rodape');if(fo&&!pg.querySelector('.rodape')){const cl=fo.cloneNode(true);cl.id='rodape-sobre';cl.style.background='transparent';
     cl.querySelector('.rd-up').addEventListener('click',e=>{e.preventDefault();pg.scrollTo({top:0,behavior:'smooth'})});pg.appendChild(cl)}
   addEventListener('pageopen',()=>{if(!pg.hidden){pg.scrollTop=0;requestAnimationFrame(()=>dispatchEvent(new Event('resize')))}});
-  if(location.hash==='#sobre')requestAnimationFrame(()=>dispatchEvent(new Event('resize')));
+  if(HASH()==='#sobre')requestAnimationFrame(()=>dispatchEvent(new Event('resize')));
 })();
 
 // ===== Sobre: linha do tempo acompanha a rolagem =====
@@ -1638,7 +1649,7 @@ const COLETIVOS={
   let vis=false;
   const go=()=>{if(vis&&!document.body.classList.contains('pg-open'))v.play().catch(()=>{});else v.pause()};
   if('IntersectionObserver' in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;go()},{threshold:.25}).observe(v);else{vis=true;go()}
-  addEventListener('pageopen',()=>v.pause());addEventListener('hashchange',()=>setTimeout(go,50));
+  addEventListener('pageopen',()=>v.pause());addEventListener('rotachange',()=>setTimeout(go,50));
   function som(on){v.muted=!on;b.setAttribute('aria-pressed',on);const l=on?'Desativar som do vídeo':'Ativar som do vídeo';b.setAttribute('aria-label',l);b.title=on?'Desativar som':'Ativar som';
     if(on){v.play().catch(()=>{});dispatchEvent(new Event('tv-som-on'));   // um som de cada vez: pausa a música e silencia o vídeo da home
       const hv=document.querySelector('#inicio .in-video'),hb=document.querySelector('#inicio .sb-som');if(hv&&!hv.muted&&hb)hb.click()}}

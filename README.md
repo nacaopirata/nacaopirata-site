@@ -6,12 +6,13 @@ Toda alteração enviada para a branch `main` vai ao ar sozinha em cerca de 1 mi
 ## Atualizações rápidas (direto pelo GitHub, sem programar)
 - **Cupons:** edite `cupons.json` (clique no arquivo → ícone de lápis → "Commit changes").
   Cada bloco `{ ... }` é um cupom; `"ativo": false` esconde sem apagar.
-- **Imagens de cupom:** envie pela opção "Add file → Upload files" e use o caminho no campo `imagem`.
+- **Imagens de cupom:** envie para a pasta `imagens/cupons/` ("Add file → Upload files") e use o caminho no campo `imagem`, ex.: `imagens/cupons/evento.jpg`.
 
 ## Estrutura
 - `index.html` — o site inteiro (já montado).
 - `capas/` — capas dos álbuns do sistema de som.
 - `perfis/` — fotos dos coletivos do mapa.
+- `imagens/cupons/` — imagens dos cupons.
 - `sobre.mp4`, `tv.mp4` — vídeos da home e da TV.
 - `_fonte/` — fonte de edição (`template.html` + `skull4.json`). O `index.html` é gerado
   trocando `__SKULL__` no template pelo conteúdo de `skull4.json`.
@@ -19,6 +20,10 @@ Toda alteração enviada para a branch `main` vai ao ar sozinha em cerca de 1 mi
 ## Hospedagem
 O site é publicado pelo Cloudflare Pages (projeto `nacaopirata`, endereço de teste nacaopirata.pages.dev)
 a partir da branch `main`. O Netlify também continua ligado ao repositório.
+
+## Endereços das páginas
+As páginas abrem sem `#`: nacaopirata.com/sobre, /cupons, /comunidade, /contato.
+Por isso não crie pastas na raiz com esses nomes.
 
 ## Formulário de contato
 Enviado pelo FormSubmit (formsubmit.co) para nacaopiratabs@gmail.com. Na primeira mensagem, o
