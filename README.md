@@ -8,6 +8,9 @@ Toda alteração enviada para a branch `main` vai ao ar sozinha em cerca de 1 mi
   Cada bloco `{ ... }` é um cupom; `"ativo": false` esconde sem apagar.
 - **Imagens de cupom:** envie para a pasta `imagens/cupons/` ("Add file → Upload files") e use o caminho no campo `imagem`, ex.: `imagens/cupons/evento.jpg`.
 
+- **Página de links (nacaopirata.com/links):** edite `links.json`. Cada bloco é um botão, na ordem da página;
+  `destaque: true` mostra a imagem grande; `ativo: false` esconde sem apagar.
+
 ## Estrutura
 - `index.html` — o site inteiro (já montado).
 - `capas/` — capas dos álbuns do sistema de som.
@@ -23,7 +26,8 @@ a partir da branch `main`. O Netlify também continua ligado ao repositório.
 
 ## Endereços das páginas
 As páginas abrem sem `#`: nacaopirata.com/sobre, /cupons, /comunidade, /contato.
-Por isso não crie pastas na raiz com esses nomes.
+A página de links fica em /links (arquivo `links.html`).
+Por isso não crie pastas na raiz com esses nomes (nem `links`).
 
 ## Formulário de contato
 Enviado pelo FormSubmit (formsubmit.co) para nacaopiratabs@gmail.com. Na primeira mensagem, o
