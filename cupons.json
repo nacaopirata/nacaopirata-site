@@ -1,0 +1,42 @@
+{
+  "_como_editar": "Cada item da lista 'cupons' é um cupom. Copie um bloco inteiro { ... }, cole abaixo do último (separando com vírgula) e troque os textos. 'imagem' é o caminho de uma imagem quadrada (ex.: imagens/evento.jpg) ou vazio. 'link' é o site onde o código é usado. 'ativo': false esconde o cupom sem apagar. 'instagram' é o @ do evento (sem o @ ou com, tanto faz).",
+  "observacoes_padrao": [
+    "Insira o código no checkout, antes de finalizar sua compra.",
+    "Desconto válido enquanto durar a parceria ou até esgotar o lote, conforme regras do evento.",
+    "A Nação Pirata apenas divulga o cupom: compras, entregas, trocas, reembolsos e alterações no evento são de responsabilidade da organização do evento e da plataforma de venda."
+  ],
+  "cupons": [
+    {
+      "ativo": true,
+      "desconto": "10%",
+      "evento": "Enquanto Isso na Sala da Justiça",
+      "titulo": "",
+      "data": "00/00/2026",
+      "horario": "00h",
+      "local": "Local do evento",
+      "cidade": "Cidade – UF",
+      "instagram": "saladajustica",
+      "codigo": "NACAOPIRATA",
+      "link": "",
+      "imagem": "",
+      "validade": "",
+      "observacoes": []
+    },
+    {
+      "ativo": true,
+      "desconto": "15%",
+      "evento": "Nome do próximo evento",
+      "titulo": "",
+      "data": "00/00/2026",
+      "horario": "00h",
+      "local": "Local do evento",
+      "cidade": "Cidade – UF",
+      "instagram": "perfildoevento",
+      "codigo": "NACAOPIRATA",
+      "link": "",
+      "imagem": "",
+      "validade": "",
+      "observacoes": []
+    }
+  ]
+}
