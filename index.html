@@ -421,6 +421,7 @@ body.pg-open #pg-contato{opacity:1}
 #pg-contato .ct-send:hover,#pg-contato .ct-send:focus-visible{box-shadow:0 0 22px rgba(236,10,11,.45);transform:translateY(-1px)}
 #pg-contato .ct-send:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #pg-contato .ct-send[disabled]{opacity:.55;cursor:wait}
+#pg-contato .ct-status .ct-copy{margin:0 2px;padding:2px 8px;border:1px solid rgba(235,229,218,.35);border-radius:3px;background:transparent;color:#f2ede4;font:inherit;font-size:11px;cursor:pointer}
 #pg-contato .ct-status{margin:0;font-size:12px;line-height:1.5;color:rgba(235,229,218,.7)}
 #pg-contato .ct-status.ok{color:#f2ede4}#pg-contato .ct-status.ok::before{content:"✓ ";color:#ec0a0b}
 #pg-contato .ct-status a{color:#ec0a0b}
@@ -1523,7 +1524,8 @@ const CUPONS_PADRAO={"_como_editar": "Cada item da lista 'cupons' é um cupom. C
     fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(corpo)})
       .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok||String(j.success)==='false')throw 0}))
       .then(()=>{st.className='ct-status ok';st.textContent='Mensagem enviada! A gente responde em breve.';f.reset()})
-      .catch(()=>{st.innerHTML='Não deu para enviar por aqui. <a href="'+mailto(d)+'">Abra no seu e-mail</a> que a mensagem já vai preenchida.'})
+      .catch(()=>{st.innerHTML='Não deu para enviar por aqui. Escreva direto para <b>'+MAIL+'</b> <button type="button" class="ct-copy">copiar e-mail</button> ou <a href="'+mailto(d)+'">abra no seu app de e-mail</a>.';
+        const cp=st.querySelector('.ct-copy');cp.addEventListener('click',()=>{try{navigator.clipboard.writeText(MAIL);cp.textContent='copiado ✓'}catch(_){}})})
       .finally(()=>{btn.disabled=false})});
 })();
 
