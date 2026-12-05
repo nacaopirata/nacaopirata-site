@@ -760,7 +760,7 @@ const BG=0x030303;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(BG);
 scene.fog=new THREE.FogExp2(BG,0.00045);
-const cam=new THREE.PerspectiveCamera(32,innerWidth/HERO_H(),1,8000);
+const cam=new THREE.PerspectiveCamera(32,innerWidth/HERO_H(),400,8000);   // near alto: no iPhone o buffer de profundidade é de 16 bits e, com near=1, as faces se misturavam (olhos e faixa "mastigados")
 
 // ---------- texturas radiais (sombra suave / poça de luz) ----------
 function radial(stops){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
