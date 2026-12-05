@@ -16,6 +16,11 @@ Toda alteração enviada para a branch `main` vai ao ar sozinha em cerca de 1 mi
 - `_fonte/` — fonte de edição (`template.html` + `skull4.json`). O `index.html` é gerado
   trocando `__SKULL__` no template pelo conteúdo de `skull4.json`.
 
+## Hospedagem
+O site é publicado pelo Cloudflare Pages (projeto `nacaopirata`, endereço de teste nacaopirata.pages.dev)
+a partir da branch `main`. O Netlify também continua ligado ao repositório.
+
 ## Formulário de contato
-Usa o Netlify Forms (formulário "contato"). As mensagens aparecem no painel do Netlify em
-Forms; dá para ativar aviso por e-mail em Forms → Settings → Notifications.
+Enviado pelo FormSubmit (formsubmit.co) para nacaopiratabs@gmail.com. Na primeira mensagem, o
+FormSubmit manda um e-mail de ativação para esse endereço: é só clicar em "Activate Form" uma vez.
+Se o envio falhar, o site oferece abrir a mensagem já preenchida no e-mail do visitante.

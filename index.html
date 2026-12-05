@@ -1500,7 +1500,7 @@ const CUPONS_PADRAO={"_como_editar": "Cada item da lista 'cupons' é um cupom. C
   if(location.hash==='#cupons')load();
 })();
 
-// ===== Página Contato: formulário (Netlify Forms -> e-mail da Nação) com plano B por e-mail =====
+// ===== Página Contato: formulário (FormSubmit -> e-mail da Nação) com plano B por e-mail =====
 (function(){
   const pg=document.getElementById('pg-contato');if(!pg)return;
   const fo=document.getElementById('rodape');if(fo){const cl=fo.cloneNode(true);cl.id='rodape-contato';cl.style.background='transparent';
@@ -1517,8 +1517,12 @@ const CUPONS_PADRAO={"_como_editar": "Cada item da lista 'cupons' é um cupom. C
     f.querySelectorAll('[required]').forEach(el=>{const bad=!el.value.trim()||(el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value));el.closest('.ct-f').classList.toggle('err',bad);if(bad)ok=false});
     st.className='ct-status';if(!ok){st.textContent='Preencha os campos em vermelho.';return}
     const d=new FormData(f);btn.disabled=true;st.textContent='Enviando…';
-    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(d).toString()})
-      .then(r=>{if(!r.ok)throw 0;st.className='ct-status ok';st.textContent='Mensagem enviada! A gente responde em breve.';f.reset()})
+    // envio pelo FormSubmit (funciona em qualquer hospedagem); a 1ª mensagem pede confirmação no e-mail da Nação
+    const assunto=(d.get('assunto')==='Outro assunto'&&d.get('outro_assunto'))||d.get('assunto')||'Contato';
+    const corpo={nome:d.get('nome')||'',email:d.get('email')||'',assunto,mensagem:d.get('mensagem')||'',_subject:'[Site] '+assunto+' — '+(d.get('nome')||''),_replyto:d.get('email')||'',_template:'table',_captcha:'false',_honey:d.get('bot-field')||''};
+    fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(corpo)})
+      .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok||String(j.success)==='false')throw 0}))
+      .then(()=>{st.className='ct-status ok';st.textContent='Mensagem enviada! A gente responde em breve.';f.reset()})
       .catch(()=>{st.innerHTML='Não deu para enviar por aqui. <a href="'+mailto(d)+'">Abra no seu e-mail</a> que a mensagem já vai preenchida.'})
       .finally(()=>{btn.disabled=false})});
 })();
