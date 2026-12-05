@@ -124,7 +124,7 @@ body.pg-open #pg-cupons{opacity:1}
 .cu-body{min-width:0}
 .cu-title{text-transform:uppercase;margin:0;font-family:'Double Tracker',Georgia,serif;font-weight:400;font-size:clamp(22px,2.5vw,32px);line-height:1;color:#f2ede4}
 .cu-title em{font-style:normal;color:#ec0a0b}
-.cu-pct{margin:0 0 .35em;font-family:'Double Tracker',Georgia,serif;text-transform:uppercase;font-size:clamp(15px,1.5vw,20px);line-height:1;color:#ec0a0b}
+.cu-pct{margin:0 0 .35em;font-family:'Double Tracker',Georgia,serif;text-transform:uppercase;font-size:clamp(22px,2.3vw,30px);line-height:1;color:#ec0a0b}
 .cu-info{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:12px;color:rgba(235,229,218,.7)}
 .cu-ig{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;letter-spacing:.04em;color:#ebe5da;text-decoration:none;transition:color .25s}
 .cu-ig svg{width:16px;height:16px;flex:none}
@@ -150,7 +150,7 @@ body.pg-open #pg-cupons{opacity:1}
 .cu-vazio{padding:40px 0;font-size:13px;color:rgba(235,229,218,.55)}
 /* computador: todos os cards com a mesma altura, imagem quadrada do tamanho do card */
 @media (min-width:721px){
-  .cu-card{grid-template-columns:auto minmax(0,1fr) auto;height:clamp(196px,17vw,224px);box-sizing:border-box}
+  .cu-card{grid-template-columns:auto minmax(0,1fr) auto;height:clamp(244px,19vw,264px);box-sizing:border-box}
   .cu-img{height:100%;width:auto;aspect-ratio:1/1}
   .cu-body{max-height:100%;overflow:hidden}
   .cu-card .cu-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1461,7 +1461,7 @@ const ARTISTAS=[
   f.querySelectorAll('a[href="#home"]').forEach(a=>a.addEventListener('click',e=>{if(location.hash===''||location.hash==='#home'){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}}))})();
 
 // ===== Página Cupons: os dados ficam em cupons.json (fácil de editar); se não carregar, usa a cópia abaixo =====
-const CUPONS_PADRAO={"_como_editar": "Cada item da lista 'cupons' é um cupom. Copie um bloco inteiro { ... }, cole abaixo do último (separando com vírgula) e troque os textos. 'imagem' é o caminho de uma imagem quadrada (ex.: cupons/evento.jpg — envie a imagem para a pasta cupons) ou vazio. 'link' é o site onde o código é usado. 'ativo': false esconde o cupom sem apagar. 'instagram' é o @ do evento (sem o @ ou com, tanto faz).", "observacoes_padrao": ["Insira o código no checkout, antes de finalizar sua compra.", "Desconto válido enquanto durar a parceria ou até esgotar o lote, conforme regras do evento.", "A Nação Pirata apenas divulga o cupom: compras, entregas, trocas, reembolsos e alterações no evento são de responsabilidade da organização do evento e da plataforma de venda."], "cupons": [{"ativo": true, "desconto": "10%", "evento": "Enquanto Isso na Sala da Justiça 2027", "titulo": "", "data": "Sexta, 22 jan 2027", "horario": "21h", "local": "Pavilhão do Centro de Convenções", "cidade": "Olinda – PE", "instagram": "", "codigo": "NACAOPIRATA", "link": "https://www.bilheteriadigital.com/enquanto-isso-na-sala-da-justica-2027-22-de-janeiro?c=156445", "imagem": "cupons/sala-justica-2027.jpg", "validade": "", "observacoes": []}]};
+const CUPONS_PADRAO={"_como_editar": "Cada item da lista 'cupons' é um cupom. Copie um bloco inteiro { ... }, cole abaixo do último (separando com vírgula) e troque os textos. 'imagem' é o caminho de uma imagem quadrada (ex.: cupons/evento.jpg — envie a imagem para a pasta cupons) ou vazio. 'link' é o site onde o código é usado. 'ativo': false esconde o cupom sem apagar. 'instagram' é o @ do evento (sem o @ ou com, tanto faz).", "observacoes_padrao": ["Insira o código no checkout, antes de finalizar sua compra.", "Desconto válido enquanto durar a parceria ou até esgotar o lote, conforme regras do evento.", "A Nação Pirata apenas divulga o cupom: compras, entregas, trocas, reembolsos e alterações no evento são de responsabilidade da organização do evento e da plataforma de venda."], "cupons": [{"ativo": true, "desconto": "10%", "evento": "Enquanto Isso na Sala da Justiça 2027", "titulo": "", "data": "Sexta, 22 jan 2027", "horario": "21h", "local": "Pavilhão do Centro de Convenções", "cidade": "Olinda – PE", "instagram": "saladajustica", "codigo": "NACAOPIRATA", "link": "https://www.bilheteriadigital.com/enquanto-isso-na-sala-da-justica-2027-22-de-janeiro?c=156445", "imagem": "cupons/sala-justica-2027.jpg", "validade": "", "observacoes": []}]};
 (function(){
   const pg=document.getElementById('pg-cupons');if(!pg)return;const list=pg.querySelector('.cu-list');let loaded=false;
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
