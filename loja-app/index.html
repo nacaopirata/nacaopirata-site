@@ -42,14 +42,14 @@ a{color:inherit}
 .card:hover{transform:translateY(-2px);border-color:rgba(236,10,11,.35)}
 .tile{aspect-ratio:1;background:transparent;display:grid;place-items:center;overflow:hidden;position:relative}
 .galeria .tile,.item .tile,.thumbs .tile{border:1px solid rgba(235,229,218,.14);border-radius:6px}
-.tile svg{width:64%;height:64%;filter:drop-shadow(0 22px 22px rgba(0,0,0,.7));transition:transform .3s}
-.card:hover .tile svg{transform:scale(1.04)}
-.tag{position:absolute;top:0;left:0;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:var(--red);color:#0a0a0a;border-bottom-right-radius:4px;padding:5px 9px}
+.tile img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 22px 22px rgba(0,0,0,.7));transition:transform .3s}
+.card:hover .tile img{transform:scale(1.04)}
+.tag{position:absolute;z-index:1;top:0;left:0;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:var(--red);color:#0a0a0a;border-bottom-right-radius:4px;padding:5px 9px}
 .legenda{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:14px 16px 16px}
 .legenda h3{font-size:clamp(20px,2vw,26px)}
 .legenda small{color:var(--red);grid-column:1;font-size:14px;font-weight:500;letter-spacing:.04em}
 .seta{grid-row:1/3;grid-column:2;width:34px;height:34px;border-radius:6px;border:1px dashed rgba(236,10,11,.7);color:var(--red);display:grid;place-items:center;font-size:15px}
-@media (prefers-reduced-motion:reduce){.tile svg,.card{transition:none}}
+@media (prefers-reduced-motion:reduce){.tile img,.card{transition:none}}
 .voltar{display:inline-block;color:var(--mute);text-decoration:none;padding:24px 0 16px;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
 .voltar:hover{color:var(--red)}
 .prod{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-bottom:56px}
@@ -57,7 +57,7 @@ a{color:inherit}
 .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .thumbs button{padding:0;border:0;border-radius:7px;background:none;cursor:pointer}
 .thumbs button[aria-pressed=true] .tile{border-color:var(--red)}
-.thumbs .tile svg{width:60%;height:60%}
+.thumbs .tile img{width:84%;height:84%}
 .info{display:grid;gap:18px;align-content:start}
 .info h1{font-size:clamp(40px,5.4vw,64px)}
 .info .preco{font-family:'Double Tracker',Georgia,serif;font-size:34px;color:var(--red);line-height:1}
@@ -179,39 +179,28 @@ const IG='https://ig.me/m/nacaopirata';
 const PIX='nacaopiratabs@gmail.com';
 const PREVIA=location.protocol==='file:'||!/nacaopirata\.com$|\.pages\.dev$|^localhost$|^127\./.test(location.hostname);
 const PRODUTOS=[
-  {id:'len-nap',cat:'LEN',nome:'Lenço Nação Pirata',preco:79.9,tams:['UN'],arte:'len',v:0},
-  {id:'len-fut',cat:'LEN',nome:'Lenço Futuro',preco:79.9,tams:['UN'],arte:'len',v:1},
-  {id:'len-omd',cat:'LEN',nome:'Lenço OMDV',preco:79.9,tams:['UN'],arte:'len',v:2},
-  {id:'len-per',cat:'LEN',nome:'Lenço Pernambuco',preco:79.9,tams:['UN'],arte:'len',v:3},
-  {id:'len-sul',cat:'LEN',nome:'Lenço Sulamericano',preco:79.9,tams:['UN'],arte:'len',v:4},
-  {id:'cam-nor',cat:'CAM',nome:'Camiseta Normal',preco:99.9,tams:['P','M','G','GG'],arte:'cam',v:0},
-  {id:'cam-ovs',cat:'CAM',nome:'Camiseta Oversized',preco:99.9,tams:['P','M','G','GG'],arte:'ovs',v:1},
-  {id:'cam-reg',cat:'CAM',nome:'Camiseta Regata',preco:99.9,tams:['P','M','G','GG'],arte:'reg',v:0},
-  {id:'cam-dry',cat:'CAM',nome:'Camiseta Dry Fit',preco:99.9,tams:['P','M','G','GG'],arte:'cam',v:1}
+  {id:'len-nap',cat:'LEN',nome:'Lenço Nação Pirata',preco:79.9,tams:['UN'],fotos:['len-nap-1']},
+  {id:'len-fut',cat:'LEN',nome:'Lenço O Futuro Não Demora',preco:79.9,tams:['UN'],fotos:['len-fut-1']},
+  {id:'len-omd',cat:'LEN',nome:'Lenço O Mundo Dá Voltas',preco:79.9,tams:['UN'],fotos:['len-omd-1']},
+  {id:'len-pe',cat:'LEN',nome:'Lenço Pirataria Pernambuco',preco:79.9,tams:['UN'],fotos:['len-pe-1']},
+  {id:'len-sul',cat:'LEN',nome:'Lenço Sulamericano',preco:79.9,tams:['UN'],fotos:['len-sul-1']},
+  {id:'len-bs',cat:'LEN',nome:'Lenço BaianaSystem 2009',preco:79.9,tams:['UN'],fotos:['len-bs-1']},
+  {id:'cam-pe',cat:'CAM',nome:'Camiseta Máscara Pernambuco',preco:99.9,tams:['P','M','G','GG'],fotos:['cam-pe-2','cam-pe-1']},
+  {id:'cam-reg',cat:'CAM',nome:'Camiseta Máscara Reggae',preco:99.9,tams:['P','M','G','GG'],fotos:['cam-reg-2','cam-reg-1']}
 ];
-const DESC={LEN:'Lenço quadrado de 70 × 70 cm com arte da Nação Pirata. Vai no pescoço, na cabeça, no pulso ou erguido no show.',CAM:'Camiseta com arte da Nação Pirata em silk. Malha de algodão, modelagem unissex.'};
-const MEDIDAS=[['P',50,70],['M',53,72],['G',56,74],['GG',59,76]];
+const DESC={LEN:'Lenço quadrado de 70 × 70 cm. Vai no pescoço, na cabeça, no pulso ou erguido no show.',CAM:'Camiseta com estampa da Nação Pirata. Modelagem unissex.'};
 const ENTREGA={jp:'Retirar no show de João Pessoa · 08/01',ol:'Retirar no show de Olinda · 22/01',envio:'Receber em casa'};
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const LOGO=document.querySelector('.np-logo svg').innerHTML;
 let filtro='todos',sacola=[],tam={},qtd=1,foto=0,etapa='sacola',pedido=null;
-try{sacola=JSON.parse(localStorage.getItem('np-sacola2')||'[]')}catch(e){}
-const salvar=()=>{try{localStorage.setItem('np-sacola2',JSON.stringify(sacola))}catch(e){}};
+try{sacola=JSON.parse(localStorage.getItem('np-sacola3')||'[]')}catch(e){}
+const salvar=()=>{try{localStorage.setItem('np-sacola3',JSON.stringify(sacola))}catch(e){}};
 const ref=new URLSearchParams(location.search).get('ref')||'';
 
 function arte(p,vista=0){
-  const W='#f4f4f2',K='#0a0a0a',escuro=p.v%2===1,fill=escuro?K:W,fg=escuro?W:K;
-  const logo=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}">${LOGO}</g>`;
-  if(vista===2)return `<svg viewBox="0 0 200 200" aria-hidden="true"><rect x="10" y="10" width="180" height="180" fill="${fill}" stroke="#333" stroke-width="${escuro?1.5:0}"/>${logo(100,100,.12,fg)}</svg>`;
-  if(p.arte==='len'){
-    if(vista===1)return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M24 56 L176 56 L100 176 Z" fill="${fill}" stroke="#333" stroke-width="${escuro?1.5:0}"/>${logo(100,94,.035,fg)}</svg>`;
-    const padr=['','<circle cx="100" cy="100" r="58" fill="none" stroke="'+fg+'" stroke-width="2"/>','<path d="M36 100H164M100 36V164" stroke="'+fg+'" stroke-width="2"/>','<rect x="52" y="52" width="96" height="96" fill="none" stroke="'+fg+'" stroke-width="2" transform="rotate(45 100 100)"/>','<path d="M36 70H164M36 130H164" stroke="'+fg+'" stroke-width="2"/>'][p.v];
-    return `<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(8 100 100)"><rect x="24" y="24" width="152" height="152" fill="${fill}" stroke="#333" stroke-width="${escuro?1.5:0}"/><rect x="34" y="34" width="132" height="132" fill="none" stroke="${fg}" stroke-width="1.5" stroke-dasharray="4 4"/>${padr}${logo(100,100,.06,fg)}</g></svg>`;
-  }
-  const d=p.arte==='reg'?'M72 30 Q100 50 128 30 L140 33 Q137 70 150 78 L150 182 L50 182 L50 78 Q63 70 60 33 Z':p.arte==='ovs'?'M66 26 Q100 46 134 26 L186 50 L172 96 L150 90 L150 182 L50 182 L50 90 L28 96 L14 50 Z':'M70 28 Q100 48 130 28 L176 48 L162 84 L146 78 L146 182 L54 182 L54 78 L38 84 L24 48 Z';
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="${d}" fill="${fill}" stroke="${escuro?'#3a3a3a':'#cfcfcb'}" stroke-width="1.5" stroke-linejoin="round"/>${vista===1?logo(100,108,.065,fg):logo(100,72,.03,fg)}</svg>`;
+  const f=p.fotos[Math.min(vista,p.fotos.length-1)];
+  return `<img src="fotos/${f}.webp" alt="${esc(p.nome)}" loading="lazy" decoding="async">`;
 }
 
 const card=p=>`<a class="card" href="#produto-${p.id}"><div class="tile"><span class="tag">Pré-venda</span>${arte(p)}</div><div class="legenda"><h3>${esc(p.nome)}</h3><small>${brl(p.preco)}</small><span class="seta" aria-hidden="true">↗</span></div></a>`;
@@ -225,11 +214,11 @@ function home(){
 
 function produto(p){
   const t=tam[p.id]||(p.tams.length===1?'UN':'');
-  const nomes=['Frente','Detalhe','Arte'];
+  const nomes=p.fotos.map((_,i)=>'Foto '+(i+1));
   $('app').innerHTML=`<div class="wrap"><a class="voltar" href="#">← Loja</a>
   <div class="prod">
     <div class="galeria"><div class="tile">${arte(p,foto)}</div>
-      <div class="thumbs">${nomes.map((n,i)=>`<button type="button" data-foto="${i}" aria-pressed="${i===foto}" aria-label="${n}"><div class="tile">${arte(p,i)}</div></button>`).join('')}</div></div>
+      ${nomes.length>1?`<div class="thumbs">${nomes.map((n,i)=>`<button type="button" data-foto="${i}" aria-pressed="${i===foto}" aria-label="${n}"><div class="tile">${arte(p,i)}</div></button>`).join('')}</div>`:''}</div>
     <div class="info">
       <h1>${esc(p.nome)}</h1>
       <div class="preco">${brl(p.preco)}</div>
@@ -239,7 +228,6 @@ function produto(p){
         <button class="btn" type="button" id="comprar" ${t?'':'disabled'}>${t?'Comprar':'Escolha o tamanho'}</button></div>
       <div>
         <details open><summary>Descrição</summary><p>${DESC[p.cat]}</p></details>
-        ${p.cat==='CAM'?`<details><summary>Medidas (cm)</summary><table><tr><th>Tamanho</th><th>Largura</th><th>Altura</th></tr>${MEDIDAS.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('')}</table></details>`:''}
         <details><summary>Entrega e trocas</summary><p>Retirada no show com o número do pedido. Envio pelos Correios a partir de Mossoró, com frete combinado na DM da Nação. Desistência em até 7 dias após receber; troca de tamanho em até 30 dias, sem uso.</p></details>
       </div>
     </div>

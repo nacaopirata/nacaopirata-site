@@ -1,14 +1,13 @@
 // Preços que valem no servidor. Mantenha igual à lista PRODUTOS do index.html.
 export const CATALOGO = {
   'len-nap': { nome: 'Lenço Nação Pirata', preco: 79.9, tams: ['UN'] },
-  'len-fut': { nome: 'Lenço Futuro', preco: 79.9, tams: ['UN'] },
-  'len-omd': { nome: 'Lenço OMDV', preco: 79.9, tams: ['UN'] },
-  'len-per': { nome: 'Lenço Pernambuco', preco: 79.9, tams: ['UN'] },
+  'len-fut': { nome: 'Lenço O Futuro Não Demora', preco: 79.9, tams: ['UN'] },
+  'len-omd': { nome: 'Lenço O Mundo Dá Voltas', preco: 79.9, tams: ['UN'] },
+  'len-pe': { nome: 'Lenço Pirataria Pernambuco', preco: 79.9, tams: ['UN'] },
   'len-sul': { nome: 'Lenço Sulamericano', preco: 79.9, tams: ['UN'] },
-  'cam-nor': { nome: 'Camiseta Normal', preco: 99.9, tams: ['P', 'M', 'G', 'GG'] },
-  'cam-ovs': { nome: 'Camiseta Oversized', preco: 99.9, tams: ['P', 'M', 'G', 'GG'] },
-  'cam-reg': { nome: 'Camiseta Regata', preco: 99.9, tams: ['P', 'M', 'G', 'GG'] },
-  'cam-dry': { nome: 'Camiseta Dry Fit', preco: 99.9, tams: ['P', 'M', 'G', 'GG'] },
+  'len-bs': { nome: 'Lenço BaianaSystem 2009', preco: 79.9, tams: ['UN'] },
+  'cam-pe': { nome: 'Camiseta Máscara Pernambuco', preco: 99.9, tams: ['P', 'M', 'G', 'GG'] },
+  'cam-reg': { nome: 'Camiseta Máscara Reggae', preco: 99.9, tams: ['P', 'M', 'G', 'GG'] },
 };
 export const ENTREGAS = ['jp', 'ol', 'envio'];
 export const STATUS = ['aguardando', 'pago', 'entregue', 'cancelado'];
