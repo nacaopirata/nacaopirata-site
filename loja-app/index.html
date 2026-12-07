@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja Nação Pirata</title>
+<meta name="claude:search" content="Loja online da Nação Pirata em pré-venda, com lenços e camisetas. Vitrine minimalista em fundo preto com grade de produtos, página de cada produto com galeria e tamanho, sacola e um pedido curto que termina com a chave Pix e o botão para a DM. Visual escuro do site da Nação, com letreiro de cartaz, texto em fonte mono e detalhes vermelhos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: o mesmo do site da Nação: noite, rua, letreiro de cartaz
+   IDEA: a loja é mais uma página do site, com os cartões dos cupons virando vitrine
+   PICTURE: peças em branco e preto sobre os cartões #121212 do site, com a etiqueta vermelha
+   COLOUR and TYPE: #0b0b0b, cartão #121212, creme #f2ede4, vermelho #ec0a0b; Double Tracker + JetBrains Mono
+   LAYOUT: menu centralizado do site, título grande, pílulas, grade 3/2; produto em duas colunas */
+@font-face{font-family:'Double Tracker';src:url(DoubleTrackerGigantic.woff) format('woff');font-display:swap}
+:root{color-scheme:dark;--bg:#0b0b0b;--tile:#121212;--tile2:#191919;--ink:#f2ede4;--txt:#ebe5da;--mute:rgba(235,229,218,.55);--line:rgba(235,229,218,.08);--red:#ec0a0b;--sh:0 18px 40px -18px rgba(0,0,0,.9)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.6 'JetBrains Mono',ui-monospace,Menlo,monospace;overflow-x:clip}
+h1,h2,h3{font-family:'Double Tracker',Georgia,serif;font-weight:400;line-height:.95;margin:0;text-transform:uppercase;color:var(--ink)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.pill{font:500 13px 'JetBrains Mono',monospace;letter-spacing:.06em;border:1px solid rgba(235,229,218,.16);background:transparent;color:var(--txt);padding:8px 16px;min-height:40px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;text-transform:uppercase}
+.pill:hover{border-color:rgba(236,10,11,.5)}
+.pill[aria-pressed=true]{border-color:var(--red);color:#fff}
+.pill b{background:var(--red);color:#0a0a0a;border-radius:4px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px}
+.btn{font:500 14px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;border:1.5px dashed rgba(236,10,11,.85);background:transparent;color:var(--ink);padding:14px 20px;min-height:52px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:100%;transition:background .25s,box-shadow .25s}
+.btn:hover{background:rgba(236,10,11,.18);box-shadow:0 0 14px rgba(236,10,11,.35)}
+.btn.ghost{border:1px solid rgba(235,229,218,.16);background:transparent;box-shadow:none}
+.btn[disabled]{opacity:.35;cursor:not-allowed;box-shadow:none}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:28px;padding:8px 0 0}
+.barra .sp{flex:1}
+.alerta{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#0a0a0a;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:9px 14px;border-radius:6px;animation:pisca 1.4s ease-in-out infinite}
+.alerta::before{content:"";width:7px;height:7px;border-radius:50%;background:#0a0a0a}
+@keyframes pisca{0%,100%{opacity:1;box-shadow:0 0 18px rgba(236,10,11,.55)}50%{opacity:.55;box-shadow:0 0 0 rgba(236,10,11,0)}}
+@media (prefers-reduced-motion:reduce){.alerta{animation:none}}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,20px);padding-bottom:72px}
+.card{text-decoration:none;display:flex;flex-direction:column;background:transparent;border:1px solid rgba(235,229,218,.14);border-radius:6px;overflow:hidden;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-2px);border-color:rgba(236,10,11,.35)}
+.tile{aspect-ratio:1;background:transparent;display:grid;place-items:center;overflow:hidden;position:relative}
+.galeria .tile,.item .tile,.thumbs .tile{border:1px solid rgba(235,229,218,.14);border-radius:6px}
+.tile svg{width:64%;height:64%;filter:drop-shadow(0 22px 22px rgba(0,0,0,.7));transition:transform .3s}
+.card:hover .tile svg{transform:scale(1.04)}
+.tag{position:absolute;top:0;left:0;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:var(--red);color:#0a0a0a;border-bottom-right-radius:4px;padding:5px 9px}
+.legenda{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:14px 16px 16px}
+.legenda h3{font-size:clamp(20px,2vw,26px)}
+.legenda small{color:var(--red);grid-column:1;font-size:14px;font-weight:500;letter-spacing:.04em}
+.seta{grid-row:1/3;grid-column:2;width:34px;height:34px;border-radius:6px;border:1px dashed rgba(236,10,11,.7);color:var(--red);display:grid;place-items:center;font-size:15px}
+@media (prefers-reduced-motion:reduce){.tile svg,.card{transition:none}}
+.voltar{display:inline-block;color:var(--mute);text-decoration:none;padding:24px 0 16px;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.voltar:hover{color:var(--red)}
+.prod{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-bottom:56px}
+.galeria{display:grid;gap:10px;align-content:start}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.thumbs button{padding:0;border:0;border-radius:7px;background:none;cursor:pointer}
+.thumbs button[aria-pressed=true] .tile{border-color:var(--red)}
+.thumbs .tile svg{width:60%;height:60%}
+.info{display:grid;gap:18px;align-content:start}
+.info h1{font-size:clamp(40px,5.4vw,64px)}
+.info .preco{font-family:'Double Tracker',Georgia,serif;font-size:34px;color:var(--red);line-height:1}
+.info .nota{color:var(--mute);font-size:13px;margin-top:-8px;display:flex;gap:8px;align-items:center}
+.info .nota::before{content:"";width:5px;height:5px;background:var(--red);border-radius:50%;flex:none}
+.rot{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.tams{display:flex;gap:8px;flex-wrap:wrap}
+.tams button{min-width:50px;height:44px;border-radius:6px;border:1px solid rgba(235,229,218,.16);background:transparent;color:var(--txt);font:500 14px 'JetBrains Mono';cursor:pointer}
+.tams button[aria-pressed=true]{border-color:var(--red);color:#fff}
+.lin{display:flex;gap:10px}
+.lin input{flex:1}
+.qtd{display:flex;align-items:center;border:1px solid rgba(235,229,218,.16);border-radius:6px;background:transparent;flex:none}
+.qtd button{width:40px;height:44px;border:0;background:none;color:var(--txt);font-size:18px;cursor:pointer}
+.qtd span{min-width:24px;text-align:center}
+input,textarea{font:16px 'JetBrains Mono',monospace;padding:11px 14px;min-height:44px;border:1px solid rgba(235,229,218,.14);background:transparent;color:var(--ink);border-radius:6px;width:100%}
+input::placeholder,textarea::placeholder{color:rgba(235,229,218,.38)}
+input:focus,textarea:focus{border-color:rgba(236,10,11,.6);outline:none}
+details{border-top:1px dashed rgba(235,229,218,.14);padding:14px 0}
+details:last-child{border-bottom:1px dashed rgba(235,229,218,.14)}
+summary{cursor:pointer;font-weight:500;letter-spacing:.14em;text-transform:uppercase;font-size:12px;list-style:none;display:flex;justify-content:space-between;color:var(--ink)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';color:var(--red)}
+details[open] summary::after{content:'−'}
+details p,details table{color:var(--mute);margin:10px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:6px 0;text-align:left;border-bottom:1px solid var(--line);font-weight:500}
+td:not(:first-child),th:not(:first-child){text-align:right}
+.res{font-size:13px;color:var(--mute);margin-top:6px}
+.mais h2{font-size:34px;margin-bottom:18px}
+.mais .grade{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vela{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.vela.on{opacity:1;pointer-events:auto}
+aside{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--bg);z-index:10;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;border-left:1px solid rgba(235,229,218,.12);box-shadow:-30px 0 60px rgba(0,0,0,.6)}
+aside.on{transform:none}
+@media (prefers-reduced-motion:reduce){aside,.vela{transition:none}}
+.cab{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 14px 20px;border-bottom:1px solid var(--line)}
+.cab h2{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;letter-spacing:.14em;color:var(--ink)}
+.x{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;opacity:.75}
+.x:hover{opacity:1}
+.corpo{overflow-y:auto;padding:8px 20px 20px;flex:1}
+.pe{padding:18px 20px;border-top:1px solid var(--line);display:grid;gap:12px}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.item b{font-weight:500;color:var(--ink)}
+.item small{color:var(--mute);display:block}
+.linha{display:flex;justify-content:space-between}
+.linha.total{font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.vazio{color:var(--mute);text-align:center;padding:48px 0}
+form{display:grid;gap:22px;padding-top:12px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
+legend{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.dupla{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.op{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;border:1px solid rgba(235,229,218,.14);border-radius:6px;padding:12px;cursor:pointer;background:transparent;color:var(--ink)}
+.op:has(input:checked){border-color:var(--red)}
+.op input{width:18px;height:18px;min-height:0;margin:2px 0 0;accent-color:#ec0a0b}
+.op small{display:block;color:var(--mute)}
+.ok{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:13px;color:var(--mute)}
+.ok input{width:18px;height:18px;min-height:0;accent-color:#ec0a0b}
+.erro{color:#ff5a4e;font-size:13px;margin:0}
+.oculto{display:none!important}
+.fim{text-align:center;display:grid;gap:14px;padding-top:24px}
+.fim .num{font-family:'Double Tracker',Georgia,serif;font-size:56px;color:var(--red);line-height:1}
+.caixa{background:transparent;border:1px solid rgba(235,229,218,.14);border-radius:6px;padding:16px;text-align:left;display:grid;gap:10px}
+.caixa b{font-weight:500;color:var(--ink);letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.caixa code{font-size:14px;overflow-wrap:anywhere;color:var(--ink)}
+.caixa small,.caixa span{color:var(--mute)}
+@media(max-width:760px){.prod{grid-template-columns:1fr}.mais .grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}.barra .sp{display:none}.dupla{grid-template-columns:1fr}.seta{display:none}.legenda{grid-template-columns:1fr;padding:10px 12px 12px}.legenda h3{font-size:18px}}
+.cab-np{display:flex;align-items:center;height:clamp(72px,9vw,104px);padding:0 clamp(16px,4vw,32px);max-width:1180px;margin:0 auto}
+.np-logo{display:inline-block;width:clamp(42px,4.4vw,56px);line-height:0}
+.np-logo svg{width:100%;height:auto;fill:#ec0a0b;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.np-logo:hover svg{transform:rotate(-6deg) scale(1.06)}
+.bag{position:fixed;top:clamp(14px,3vw,28px);right:clamp(14px,3vw,32px);z-index:8;width:56px;height:56px;border-radius:50%;border:1px solid rgba(235,229,218,.16);background:rgba(11,11,11,.7);backdrop-filter:blur(8px);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:var(--sh);transition:border-color .2s}
+.bag:hover{border-color:rgba(236,10,11,.6)}
+.bag svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.bag b{position:absolute;top:-2px;right:-2px;background:var(--red);color:#0a0a0a;border-radius:99px;font-size:11px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px;font-weight:500}
+.bag b:empty,.bag b[data-z]{display:none}
+.rodape{position:relative;padding:clamp(40px,6vh,72px) clamp(20px,5vw,72px) 26px;background:transparent;color:rgba(235,228,218,.82);overflow:hidden}
+.rodape a{color:inherit;text-decoration:none;transition:color .25s}
+.rodape a:hover,.rodape a:focus-visible{color:#ec0a0b}
+.rodape .rd-top{display:flex;justify-content:space-between;align-items:flex-start;gap:clamp(28px,4vw,64px);padding-bottom:clamp(36px,6vh,64px)}
+.rodape .rd-logo{display:inline-block;width:clamp(64px,6vw,92px);line-height:0}
+.rodape .rd-logo svg{width:100%;height:auto;fill:#ec0a0b;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.rodape .rd-logo:hover svg{transform:rotate(-6deg) scale(1.06)}
+.rodape .rd-col{display:flex;flex-direction:column;gap:10px;font-size:13px;letter-spacing:.06em}
+.rodape .rd-col h3{margin:0 0 6px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:rgba(235,228,218,.42);line-height:1.4}
+.rodape .rd-col a span{font-size:.85em;opacity:.6}
+.rodape .rd-bot{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between;align-items:center;padding-top:18px;border-top:1px solid rgba(235,228,218,.12);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(235,228,218,.5)}
+.rodape .rd-links{display:flex;gap:22px}
+.rodape .rd-up{display:inline-flex;gap:8px;align-items:center}
+.rodape .rd-bot>*{flex:1}.rodape .rd-ig{text-align:center;color:rgba(235,228,218,.82)}.rodape .rd-up{justify-content:flex-end}
+@media(max-width:600px){.rodape .rd-bot{flex-direction:column;gap:12px;text-align:center}.rodape .rd-up{justify-content:center}.rodape .rd-ig{order:-1}}
+@media (max-width:820px){.rodape{padding:clamp(40px,7vh,64px) 16px 20px}.rodape .rd-logo{width:clamp(64px,18vw,92px)}.rodape .rd-bot{font-size:9.5px;letter-spacing:.08em}}
+</style>
+</head>
+<body>
+<header class="cab-np"><a href="#" class="np-logo" aria-label="Nação Pirata, início da loja"><svg viewBox="-601 -603 1202 1204" aria-hidden="true"><path d="M-588.8 -376.0L-522.2 -436.0L-376.6 -293.9L-427.0 -212.4L428.1 -211.6L376.0 -292.3L521.6 -434.4L588.1 -374.3L586.7 -577.8L545.6 -588.8L383.6 -591.2L437.4 -533.6L362.1 -468.0L272.0 -375.8L183.8 -436.8L22.6 -483.7L-57.0 -478.2L-179.8 -440.1L-272.7 -377.4L-362.8 -469.6L-438.0 -535.2L-384.3 -592.8L-584.2 -589.8ZM590.5 344.1L516.6 421.0L418.4 321.5L340.5 254.8L415.1 167.1L446.5 91.1L462.4 -39.5L453.7 -123.7L437.3 -140.7L302.6 -142.3L296.0 -1.2L204.6 98.9L132.8 9.4L105.8 -11.2L98.2 -143.4L-290.8 -148.4L-434.9 -143.7L-454.3 -125.3L-463.0 -41.1L-447.2 89.5L-415.7 165.5L-341.1 253.2L-419.1 319.9L-517.3 419.4L-591.1 342.4L-588.8 589.4L-368.8 587.0L-428.8 519.4L-310.3 399.5L-250.4 348.6L-260.7 532.6L-255.1 571.2L-148.9 565.4L-144.2 404.0L-80.3 403.5L-83.1 567.7L-47.3 569.8L-41.8 407.7L37.4 407.5L43.4 570.3L83.9 570.9L77.0 406.1L143.5 405.7L148.3 567.0L257.4 571.7L249.8 350.2L309.6 401.1L428.2 521.0L368.2 588.6L585.6 591.7ZM-56.1 83.3L-43.6 51.7L-16.6 -32.2L2.3 -72.0L95.7 225.9L98.5 224.4L113.8 281.8L105.0 284.7L-123.7 280.2L-82.2 171.7ZM-278.7 -63.9L-81.4 -63.1L-82.8 -44.3L-111.0 12.1L-140.4 38.8L-180.2 54.1L-243.7 47.0L-280.9 24.1L-301.4 -14.8L-313.0 -61.5Z" fill-rule="evenodd"/><path d="M179.3 -13.6L227.4 -12.9L226.5 -28.9L205.1 -98.5L199.6 -118.7L195.9 -106.6L171.9 -17.5L171.3 -13.5ZM175.3 -95.5L177.1 -107.1L171.1 -117.4L155.4 -119.5L146.3 -112.3L144.9 -100.6L154.6 -88.4L166.3 -87.9ZM234.5 -86.9L248.8 -93.2L252.2 -104.5L247.4 -115.2L236.9 -120.4L225.5 -117.6L219.4 -107.4L221.4 -95.5Z" fill-rule="evenodd"/></svg></a></header>
+<button class="bag" id="abrir" type="button" aria-label="Abrir sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="cnt">0</b></button>
+
+<main id="app"></main>
+
+<footer id="rodape" class="rodape" aria-label="Rodapé">
+  <div class="rd-bot">
+    <span>© 2026 Nação Pirata</span>
+    <a href="https://www.instagram.com/nacaopirata/" class="rd-ig">Siga no Instagram <span aria-hidden="true">↗</span></a>
+    <a href="#" class="rd-up" id="topo" aria-label="Voltar ao topo">Voltar ao topo <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<div class="vela" id="vela"></div>
+<aside id="sacola" aria-label="Sacola" aria-hidden="true">
+  <div class="cab"><h2 id="sTit">Sacola</h2><button class="x" id="fechar" type="button" aria-label="Fechar">✕</button></div>
+  <div class="corpo" id="corpo"></div>
+  <div class="pe" id="pe"></div>
+</aside>
+
+<script>
+{
+const IG='https://ig.me/m/nacaopirata';
+const PIX='nacaopiratabs@gmail.com';
+const PREVIA=location.protocol==='file:'||!/nacaopirata\.com$|\.pages\.dev$|^localhost$|^127\./.test(location.hostname);
+const PRODUTOS=[
+  {id:'len-nap',cat:'LEN',nome:'Lenço Nação Pirata',preco:79.9,tams:['UN'],arte:'len',v:0},
+  {id:'len-fut',cat:'LEN',nome:'Lenço Futuro',preco:79.9,tams:['UN'],arte:'len',v:1},
+  {id:'len-omd',cat:'LEN',nome:'Lenço OMDV',preco:79.9,tams:['UN'],arte:'len',v:2},
+  {id:'len-per',cat:'LEN',nome:'Lenço Pernambuco',preco:79.9,tams:['UN'],arte:'len',v:3},
+  {id:'len-sul',cat:'LEN',nome:'Lenço Sulamericano',preco:79.9,tams:['UN'],arte:'len',v:4},
+  {id:'cam-nor',cat:'CAM',nome:'Camiseta Normal',preco:99.9,tams:['P','M','G','GG'],arte:'cam',v:0},
+  {id:'cam-ovs',cat:'CAM',nome:'Camiseta Oversized',preco:99.9,tams:['P','M','G','GG'],arte:'ovs',v:1},
+  {id:'cam-reg',cat:'CAM',nome:'Camiseta Regata',preco:99.9,tams:['P','M','G','GG'],arte:'reg',v:0},
+  {id:'cam-dry',cat:'CAM',nome:'Camiseta Dry Fit',preco:99.9,tams:['P','M','G','GG'],arte:'cam',v:1}
+];
+const DESC={LEN:'Lenço quadrado de 70 × 70 cm com arte da Nação Pirata. Vai no pescoço, na cabeça, no pulso ou erguido no show.',CAM:'Camiseta com arte da Nação Pirata em silk. Malha de algodão, modelagem unissex.'};
+const MEDIDAS=[['P',50,70],['M',53,72],['G',56,74],['GG',59,76]];
+const ENTREGA={jp:'Retirar no show de João Pessoa · 08/01',ol:'Retirar no show de Olinda · 22/01',envio:'Receber em casa'};
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const LOGO=document.querySelector('.np-logo svg').innerHTML;
+let filtro='todos',sacola=[],tam={},qtd=1,foto=0,etapa='sacola',pedido=null;
+try{sacola=JSON.parse(localStorage.getItem('np-sacola2')||'[]')}catch(e){}
+const salvar=()=>{try{localStorage.setItem('np-sacola2',JSON.stringify(sacola))}catch(e){}};
+const ref=new URLSearchParams(location.search).get('ref')||'';
+
+function arte(p,vista=0){
+  const W='#f4f4f2',K='#0a0a0a',escuro=p.v%2===1,fill=escuro?K:W,fg=escuro?W:K;
+  const logo=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}">${LOGO}</g>`;
+  if(vista===2)return `<svg viewBox="0 0 200 200" aria-hidden="true"><rect x="10" y="10" width="180" height="180" fill="${fill}" stroke="#333" stroke-width="${escuro?1.5:0}"/>${logo(100,100,.12,fg)}</svg>`;
+  if(p.arte==='len'){
+    if(vista===1)return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M24 56 L176 56 L100 176 Z" fill="${fill}" stroke="#333" stroke-width="${escuro?1.5:0}"/>${logo(100,94,.035,fg)}</svg>`;
+    const padr=['','<circle cx="100" cy="100" r="58" fill="none" stroke="'+fg+'" stroke-width="2"/>','<path d="M36 100H164M100 36V164" stroke="'+fg+'" stroke-width="2"/>','<rect x="52" y="52" width="96" height="96" fill="none" stroke="'+fg+'" stroke-width="2" transform="rotate(45 100 100)"/>','<path d="M36 70H164M36 130H164" stroke="'+fg+'" stroke-width="2"/>'][p.v];
+    return `<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(8 100 100)"><rect x="24" y="24" width="152" height="152" fill="${fill}" stroke="#333" stroke-width="${escuro?1.5:0}"/><rect x="34" y="34" width="132" height="132" fill="none" stroke="${fg}" stroke-width="1.5" stroke-dasharray="4 4"/>${padr}${logo(100,100,.06,fg)}</g></svg>`;
+  }
+  const d=p.arte==='reg'?'M72 30 Q100 50 128 30 L140 33 Q137 70 150 78 L150 182 L50 182 L50 78 Q63 70 60 33 Z':p.arte==='ovs'?'M66 26 Q100 46 134 26 L186 50 L172 96 L150 90 L150 182 L50 182 L50 90 L28 96 L14 50 Z':'M70 28 Q100 48 130 28 L176 48 L162 84 L146 78 L146 182 L54 182 L54 78 L38 84 L24 48 Z';
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="${d}" fill="${fill}" stroke="${escuro?'#3a3a3a':'#cfcfcb'}" stroke-width="1.5" stroke-linejoin="round"/>${vista===1?logo(100,108,.065,fg):logo(100,72,.03,fg)}</svg>`;
+}
+
+const card=p=>`<a class="card" href="#produto-${p.id}"><div class="tile"><span class="tag">Pré-venda</span>${arte(p)}</div><div class="legenda"><h3>${esc(p.nome)}</h3><small>${brl(p.preco)}</small><span class="seta" aria-hidden="true">↗</span></div></a>`;
+
+function home(){
+  const lista=PRODUTOS.filter(p=>filtro==='todos'||p.cat===filtro);
+  const f=[['todos','Todos',PRODUTOS.length],['LEN','Lenços',PRODUTOS.filter(p=>p.cat==='LEN').length],['CAM','Camisetas',PRODUTOS.filter(p=>p.cat==='CAM').length]];
+  $('app').innerHTML=`<div class="wrap"><h1 class="sr">Loja Nação Pirata</h1><div class="barra" role="group" aria-label="Filtrar">${f.map(([k,n,c])=>`<button class="pill" type="button" data-f="${k}" aria-pressed="${filtro===k}">${n} (${c})</button>`).join('')}<span class="sp"></span><span class="alerta">Pré-venda até 13/12</span></div>
+    <div class="grade">${lista.map(card).join('')}</div></div>`;
+}
+
+function produto(p){
+  const t=tam[p.id]||(p.tams.length===1?'UN':'');
+  const nomes=['Frente','Detalhe','Arte'];
+  $('app').innerHTML=`<div class="wrap"><a class="voltar" href="#">← Loja</a>
+  <div class="prod">
+    <div class="galeria"><div class="tile">${arte(p,foto)}</div>
+      <div class="thumbs">${nomes.map((n,i)=>`<button type="button" data-foto="${i}" aria-pressed="${i===foto}" aria-label="${n}"><div class="tile">${arte(p,i)}</div></button>`).join('')}</div></div>
+    <div class="info">
+      <h1>${esc(p.nome)}</h1>
+      <div class="preco">${brl(p.preco)}</div>
+      <div class="nota">Pré-venda · retirada em 08/01 ou 22/01, ou envio em janeiro</div>
+      ${p.tams.length>1?`<div><div class="rot">Tamanho${t?': '+t:''}</div><div class="tams">${p.tams.map(x=>`<button type="button" data-t="${x}" aria-pressed="${x===t}">${x}</button>`).join('')}</div></div>`:''}
+      <div class="lin"><div class="qtd"><button type="button" id="menos" aria-label="Menos">−</button><span>${qtd}</span><button type="button" id="mais" aria-label="Mais">+</button></div>
+        <button class="btn" type="button" id="comprar" ${t?'':'disabled'}>${t?'Comprar':'Escolha o tamanho'}</button></div>
+      <div>
+        <details open><summary>Descrição</summary><p>${DESC[p.cat]}</p></details>
+        ${p.cat==='CAM'?`<details><summary>Medidas (cm)</summary><table><tr><th>Tamanho</th><th>Largura</th><th>Altura</th></tr>${MEDIDAS.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('')}</table></details>`:''}
+        <details><summary>Entrega e trocas</summary><p>Retirada no show com o número do pedido. Envio pelos Correios a partir de Mossoró, com frete combinado na DM da Nação. Desistência em até 7 dias após receber; troca de tamanho em até 30 dias, sem uso.</p></details>
+      </div>
+    </div>
+  </div>
+  <section class="mais"><h2>Veja também</h2><div class="grade">${PRODUTOS.filter(x=>x.id!==p.id).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).slice(0,4).map(card).join('')}</div></section></div>`;
+}
+
+const atual=()=>{const h=location.hash.slice(1);return h.startsWith('produto-')?PRODUTOS.find(x=>x.id===h.slice(8)):null};
+function rota(){const p=atual();if(p){qtd=1;foto=0;produto(p)}else home();scrollTo(0,0)}
+const subtotal=()=>sacola.reduce((s,i)=>s+i.preco*i.q,0);
+const conta=()=>{const n=sacola.reduce((s,i)=>s+i.q,0),b=$('cnt');b.textContent=n;n?b.removeAttribute('data-z'):b.setAttribute('data-z','')};
+function abrir(e){etapa=e||'sacola';desenhar();$('sacola').classList.add('on');$('vela').classList.add('on');$('sacola').setAttribute('aria-hidden','false')}
+function fechar(){$('sacola').classList.remove('on');$('vela').classList.remove('on');$('sacola').setAttribute('aria-hidden','true');if(etapa==='fim')etapa='sacola'}
+
+function desenhar(){
+  const c=$('corpo'),r=$('pe');
+  if(etapa==='sacola'){
+    $('sTit').textContent='Sacola';
+    c.innerHTML=sacola.length?sacola.map((i,n)=>{const p=PRODUTOS.find(x=>x.id===i.id);return `<div class="item"><div class="tile">${arte(p)}</div><div><b>${esc(i.nome)}</b><small>${i.t==='UN'?'Tamanho único':'Tamanho '+esc(i.t)} · ${brl(i.preco)}</small></div><div class="qtd"><button type="button" data-m="${n}" aria-label="Menos">−</button><span>${i.q}</span><button type="button" data-p="${n}" aria-label="Mais">+</button></div></div>`}).join(''):'<p class="vazio">Sua sacola está vazia.</p>';
+    r.innerHTML=`<div class="linha total"><span>Subtotal</span><span>${brl(subtotal())}</span></div><button class="btn" type="button" id="irDados" ${sacola.length?'':'disabled'}>Finalizar pedido</button>`;
+  }else if(etapa==='dados'){
+    $('sTit').textContent='Pedido';
+    c.innerHTML=`<form id="form" novalidate>
+      <fieldset><legend>Seus dados</legend>
+        <input name="nome" autocomplete="name" placeholder="Nome completo" aria-label="Nome completo">
+        <input name="tel" type="tel" autocomplete="tel" placeholder="WhatsApp" aria-label="WhatsApp">
+        <input name="ig" placeholder="@ do Instagram" aria-label="Instagram">
+        <div class="dupla"><input name="cidade" autocomplete="address-level2" placeholder="Cidade" aria-label="Cidade"><input name="uf" maxlength="2" placeholder="UF" aria-label="UF"></div>
+      </fieldset>
+      <fieldset><legend>Entrega</legend>
+        ${Object.entries(ENTREGA).map(([k,v],n)=>`<label class="op"><input type="radio" name="ent" value="${k}" ${n?'':'checked'}><span>${v}<small>${k==='envio'?'Frete combinado na DM, pago à parte':'Sem frete'}</small></span></label>`).join('')}
+        <div id="envio" class="oculto" style="display:grid;gap:10px"><input name="cep" inputmode="numeric" maxlength="9" placeholder="CEP" aria-label="CEP"><textarea name="end" rows="2" placeholder="Endereço completo" aria-label="Endereço"></textarea><textarea name="obs" rows="2" placeholder="Observações (opcional)" aria-label="Observações"></textarea></div>
+      </fieldset>
+      <fieldset><legend>Pagamento</legend>
+        <label class="op"><input type="radio" name="pag" value="pix" checked><span>Pix</span></label>
+        <label class="op"><input type="radio" name="pag" value="cartao"><span>Cartão<small>Link enviado pela DM; crédito com taxa</small></span></label>
+        <input name="cupom" value="${esc(ref)}" placeholder="Cupom do vendedor (opcional)" aria-label="Cupom do vendedor">
+      </fieldset>
+      <label class="ok"><input type="checkbox" name="aceite"><span>Entendi que é pré-venda e o pedido vale após o pagamento.</span></label>
+      <input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+      <p class="erro" id="erro" role="alert"></p></form>`;
+    r.innerHTML=`<div class="linha total"><span>Produtos</span><span>${brl(subtotal())}</span></div><small class="res" id="frt"></small><div style="display:grid;grid-template-columns:auto 1fr;gap:10px"><button class="btn ghost" style="width:auto" type="button" id="voltarS">Voltar</button><button class="btn" type="button" id="enviar">Fazer pedido</button></div>`;
+  }else{
+    const p=pedido;
+    $('sTit').textContent='Pedido feito';
+    c.innerHTML=`<div class="fim"><small style="color:var(--mute)">Número do pedido</small><div class="num">${p.num}</div><span style="color:var(--mute)">${esc(ENTREGA[p.ent])} · <b style="color:var(--ink)">${brl(p.total)}</b>${p.ent==='envio'?' + frete':''}</span>
+      ${p.ent==='envio'?`<div class="caixa"><b>1. Combine o frete</b><span>Chame a Nação na DM com o número ${p.num} para combinar o envio. Lá você recebe o valor total, já com o frete.</span><a class="btn" href="${IG}">Abrir DM</a></div>
+      <div class="caixa"><b>2. Pague o total</b><span>${p.pag==='pix'?'No Pix, na chave abaixo, depois de combinar o frete.':'Pelo link de pagamento que a Nação manda na DM.'}</span>${p.pag==='pix'?`<code>${PIX}</code><button class="btn ghost" type="button" id="copiar">Copiar chave</button>`:''}</div>`
+      :p.pag==='pix'?`<div class="caixa"><b>1. Pague no Pix</b><code>${PIX}</code><button class="btn ghost" type="button" id="copiar">Copiar chave</button><small>Valor exato: ${brl(p.total)}</small></div>
+      <div class="caixa"><b>2. Mande o comprovante</b><span>Na DM da Nação, com o número ${p.num}.</span><a class="btn" href="${IG}">Abrir DM</a></div>`
+      :`<div class="caixa"><b>Pagamento no cartão</b><span>Chame a Nação na DM com o número ${p.num} para receber o link.</span><a class="btn" href="${IG}">Abrir DM</a></div>`}</div>`;
+    r.innerHTML=`<button class="btn ghost" type="button" id="fechar2">Voltar à loja</button>`;
+  }
+}
+function totais(){
+  const f=$('form');if(!f)return;const env=f.ent.value==='envio';
+  $('envio').classList.toggle('oculto',!env);
+  $('frt').textContent=env?'+ frete, combinado na DM depois do pedido':'Retirada no show, sem frete';
+}
+function enviar(){
+  const f=$('form'),e=$('erro'),d=Object.fromEntries(new FormData(f));
+  const falta=['nome','tel','ig','cidade','uf'].find(k=>!String(d[k]||'').trim());
+  if(falta){e.textContent='Preencha nome, WhatsApp, Instagram, cidade e UF.';f[falta].focus();return}
+  if(d.ent==='envio'&&(String(d.cep||'').replace(/\D/g,'').length!==8||!String(d.end||'').trim())){e.textContent='Para envio, informe CEP e endereço.';return}
+  if(!f.aceite.checked){e.textContent='Confirme que entendeu a pré-venda.';return}
+  const bt=$('enviar');bt.disabled=true;bt.textContent='Enviando…';e.textContent='';
+  const fim=num=>{pedido={...d,num,itens:sacola,total:subtotal()};sacola=[];salvar();conta();etapa='fim';desenhar()};
+  if(PREVIA){fim('NP-0000');return}
+  fetch('/api/pedido',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...d,itens:sacola.map(i=>({id:i.id,t:i.t,q:i.q}))})})
+    .then(r=>r.json().then(j=>({ok:r.ok,j})))
+    .then(({ok,j})=>{if(!ok||!j.num)throw Object.assign(new Error(j.erro||''),{srv:1});fim(j.num)})
+    .catch(err=>{bt.disabled=false;bt.textContent='Fazer pedido';e.textContent=err.srv&&err.message?err.message:'Não foi possível registrar o pedido agora. Tente de novo ou chame a Nação na DM.'});
+}
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.f){filtro=b.dataset.f;home();return}
+  const p=atual();
+  if(b.dataset.t&&p){tam[p.id]=b.dataset.t;produto(p);return}
+  if(b.dataset.foto&&p){foto=+b.dataset.foto;produto(p);return}
+  if(b.dataset.m){const i=sacola[+b.dataset.m];if(!--i.q)sacola.splice(+b.dataset.m,1);salvar();conta();desenhar();return}
+  if(b.dataset.p){sacola[+b.dataset.p].q++;salvar();conta();desenhar();return}
+  switch(b.id){
+    case'menos':if(qtd>1&&p){qtd--;produto(p)}break;
+    case'mais':if(p){qtd++;produto(p)}break;
+    case'comprar':if(p){const t=tam[p.id]||'UN',i=sacola.find(x=>x.id===p.id&&x.t===t);i?i.q+=qtd:sacola.push({id:p.id,nome:p.nome,preco:p.preco,t,q:qtd});salvar();conta();abrir('sacola')}break;
+    case'abrir':abrir('sacola');break;
+    case'fechar':case'fechar2':fechar();break;
+    case'irDados':etapa='dados';desenhar();totais();break;
+    case'voltarS':etapa='sacola';desenhar();break;
+    case'enviar':enviar();break;
+    case'copiar':navigator.clipboard?.writeText(PIX).then(()=>{b.textContent='Chave copiada'},()=>{b.textContent='Selecione e copie a chave'});break;
+  }
+});
+document.addEventListener('input',ev=>{if(ev.target.closest('#form'))totais()});
+document.addEventListener('change',ev=>{if(ev.target.closest('#form'))totais()});
+$('vela').addEventListener('click',fechar);
+$('topo').addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
+addEventListener('hashchange',rota);
+conta();rota();
+}
+</script>
+</body>
+</html>

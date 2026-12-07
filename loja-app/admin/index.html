@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pedidos · Loja Nação Pirata</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Double Tracker';src:url(/DoubleTrackerGigantic.woff) format('woff');font-display:swap}
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#f2ede4;--txt:#ebe5da;--mute:rgba(235,229,218,.55);--line:rgba(235,229,218,.14);--red:#ec0a0b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.5 'JetBrains Mono',ui-monospace,monospace}
+h1,h2{font-family:'Double Tracker',Georgia,serif;font-weight:400;text-transform:uppercase;color:var(--ink);margin:0;line-height:.95}
+h1{font-size:clamp(40px,6vw,64px);color:var(--red)}
+h2{font-size:26px;margin:32px 0 12px}
+.wrap{max-width:1280px;margin:0 auto;padding:24px clamp(14px,3vw,32px) 64px}
+button,input,select{font:inherit;color:var(--txt);background:transparent;border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:40px}
+button{cursor:pointer;letter-spacing:.08em;text-transform:uppercase}
+button.red{border:1.5px dashed rgba(236,10,11,.85)}
+button:hover{border-color:var(--red)}
+select option{background:#111}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.login{max-width:360px;margin:18vh auto;display:grid;gap:12px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0}
+.barra .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.kpi b{display:block;font-family:'Double Tracker',Georgia,serif;font-weight:400;font-size:30px;color:var(--ink);line-height:1.1}
+.kpi span{color:var(--mute);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:500;white-space:nowrap}
+td.n{text-align:right;white-space:nowrap}
+td small{color:var(--mute);display:block}
+td a{color:var(--txt)}
+tr:last-child td{border-bottom:0}
+.st-aguardando{color:#f5b041}.st-pago{color:#58d68d}.st-entregue{color:var(--mute)}.st-cancelado{color:var(--red);text-decoration:line-through}
+.prod td:not(:first-child),.prod th:not(:first-child){text-align:right}
+.erro{color:#ff5a4e}
+.vazio{color:var(--mute);padding:28px;text-align:center}
+.oculto{display:none!important}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 12px}.stack td::before{content:attr(data-l);display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form class="login" id="login">
+    <h1>Pedidos</h1>
+    <input type="password" id="senha" placeholder="Senha" aria-label="Senha" autocomplete="current-password">
+    <button class="red" type="submit">Entrar</button>
+    <p class="erro" id="erroLogin" role="alert"></p>
+  </form>
+
+  <div id="painel" class="oculto">
+    <div class="barra"><h1>Pedidos</h1><span class="sp"></span><button type="button" id="atualizar">Atualizar</button><button type="button" id="copiar">Copiar planilha</button><button type="button" id="sair">Sair</button></div>
+    <div class="kpis" id="kpis"></div>
+
+    <h2>Para produzir</h2>
+    <p style="color:var(--mute);margin:-4px 0 12px">Peças por produto e tamanho. "Pagas" conta só os pedidos com pagamento confirmado.</p>
+    <div class="scroll"><table class="prod" id="prod"></table></div>
+
+    <h2>Lista</h2>
+    <div class="barra">
+      <select id="fStatus" aria-label="Filtrar por status"><option value="">Todos os status</option><option value="aguardando">Aguardando pagamento</option><option value="pago">Pago</option><option value="entregue">Entregue</option><option value="cancelado">Cancelado</option></select>
+      <select id="fEnt" aria-label="Filtrar por entrega"><option value="">Todas as entregas</option><option value="jp">Retirada João Pessoa</option><option value="ol">Retirada Olinda</option><option value="envio">Envio</option></select>
+      <input id="busca" placeholder="Buscar nome, número, @ ou cupom" aria-label="Buscar" style="flex:1;min-width:220px">
+    </div>
+    <div class="scroll"><table class="stack" id="lista"></table></div>
+    <p class="erro" id="erro" role="alert"></p>
+  </div>
+</div>
+<script>
+{
+const ENT={jp:'Retirada João Pessoa · 08/01',ol:'Retirada Olinda · 22/01',envio:'Envio'};
+const ST={aguardando:'Aguardando',pago:'Pago',entregue:'Entregue',cancelado:'Cancelado'};
+const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let senha='',pedidos=[];
+try{senha=sessionStorage.getItem('np-senha')||''}catch(e){}
+
+async function api(url,opt={}){
+  const r=await fetch(url,{...opt,headers:{'content-type':'application/json','x-senha':senha,...(opt.headers||{})}});
+  const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));
+  if(!r.ok)throw Object.assign(new Error(j.erro||'Erro'),{status:r.status});
+  return j;
+}
+async function carregar(){
+  try{const j=await api('/api/admin/pedidos');pedidos=j.pedidos;$('login').classList.add('oculto');$('painel').classList.remove('oculto');desenhar()}
+  catch(e){if(e.status===401){$('painel').classList.add('oculto');$('login').classList.remove('oculto');$('erroLogin').textContent=senha?'Senha incorreta.':''}else $('erro').textContent=e.message}
+}
+const data=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const itensTxt=p=>p.itens.map(i=>`${i.q}× ${i.nome}${i.t!=='UN'?' '+i.t:''}`).join(', ');
+const wa=t=>{let n=String(t).replace(/\D/g,'');if(n.length<=11)n='55'+n;return 'https://wa.me/'+n};
+
+function desenhar(){
+  const ativos=pedidos.filter(p=>p.status!=='cancelado');
+  const pagos=ativos.filter(p=>p.status==='pago'||p.status==='entregue');
+  const soma=a=>a.reduce((s,p)=>s+p.subtotal,0);
+  $('kpis').innerHTML=[[ativos.length,'Pedidos'],[ativos.filter(p=>p.status==='aguardando').length,'Aguardando'],[pagos.length,'Pagos'],[brl(soma(pagos)),'Recebido'],[brl(soma(ativos.filter(p=>p.status==='aguardando'))),'A receber']]
+    .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  const m={};
+  for(const p of ativos)for(const i of p.itens){const k=i.nome+'|'+i.t;m[k]=m[k]||{nome:i.nome,t:i.t,ag:0,pg:0};(p.status==='aguardando'?m[k].ag+=i.q:m[k].pg+=i.q)}
+  const linhas=Object.values(m).sort((a,b)=>a.nome.localeCompare(b.nome)||a.t.localeCompare(b.t));
+  $('prod').innerHTML=linhas.length?`<thead><tr><th>Produto</th><th>Tamanho</th><th>Pagas</th><th>Aguardando</th><th>Total</th></tr></thead><tbody>${linhas.map(l=>`<tr><td>${esc(l.nome)}</td><td>${esc(l.t==='UN'?'Único':l.t)}</td><td>${l.pg}</td><td>${l.ag}</td><td><b>${l.pg+l.ag}</b></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="vazio">Nenhum pedido ainda.</td></tr></tbody>';
+  const fs=$('fStatus').value,fe=$('fEnt').value,q=$('busca').value.trim().toLowerCase();
+  const vis=pedidos.filter(p=>(!fs||p.status===fs)&&(!fe||p.entrega===fe)&&(!q||[p.num,p.nome,p.ig,p.cupom,p.tel].join(' ').toLowerCase().includes(q)));
+  $('lista').innerHTML=vis.length?`<thead><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th>Entrega</th><th>Pagamento</th><th>Total</th><th>Status</th></tr></thead><tbody>${vis.map(p=>`<tr>
+    <td data-l="Pedido"><b>${esc(p.num)}</b><small>${data(p.criado)}</small></td>
+    <td data-l="Cliente">${esc(p.nome)}<small><a href="${wa(p.tel)}">${esc(p.tel)}</a> · <a href="https://instagram.com/${esc(String(p.ig).replace(/^@/,''))}">${esc(p.ig)}</a></small><small>${esc(p.cidade)}/${esc(p.uf)}</small></td>
+    <td data-l="Itens">${esc(itensTxt(p))}</td>
+    <td data-l="Entrega">${esc(ENT[p.entrega]||p.entrega)}${p.entrega==='envio'?`<small>${esc(p.cep)} · ${esc(p.endereco)}</small>${p.obs?`<small>${esc(p.obs)}</small>`:''}`:''}</td>
+    <td data-l="Pagamento">${p.pagamento==='cartao'?'Cartão (link na DM)':'Pix'}${p.cupom?`<small>Cupom ${esc(p.cupom)}</small>`:''}</td>
+    <td data-l="Total" class="n">${brl(p.subtotal)}${p.entrega==='envio'?'<small>+ frete</small>':''}</td>
+    <td data-l="Status"><select data-num="${esc(p.num)}" class="st-${esc(p.status)}" aria-label="Status de ${esc(p.num)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===p.status?'selected':''}>${v}</option>`).join('')}</select></td>
+  </tr>`).join('')}</tbody>`:'<tbody><tr><td class="vazio">Nenhum pedido com esses filtros.</td></tr></tbody>';
+}
+
+$('login').addEventListener('submit',e=>{e.preventDefault();senha=$('senha').value;try{sessionStorage.setItem('np-senha',senha)}catch(_){}carregar()});
+$('sair').addEventListener('click',()=>{senha='';try{sessionStorage.removeItem('np-senha')}catch(_){}location.reload()});
+$('atualizar').addEventListener('click',carregar);
+['fStatus','fEnt','busca'].forEach(id=>$(id).addEventListener('input',desenhar));
+$('lista').addEventListener('change',async e=>{
+  const s=e.target.closest('select[data-num]');if(!s)return;
+  const p=pedidos.find(x=>x.num===s.dataset.num),antes=p.status;p.status=s.value;s.className='st-'+s.value;
+  try{await api('/api/admin/status',{method:'POST',body:JSON.stringify({num:p.num,status:p.status})});$('erro').textContent='';desenhar()}
+  catch(err){p.status=antes;$('erro').textContent='Não foi possível salvar '+p.num+': '+err.message;desenhar()}
+});
+$('copiar').addEventListener('click',e=>{
+  const cab=['Pedido','Data','Status','Nome','WhatsApp','Instagram','Cidade','UF','Entrega','CEP','Endereço','Obs','Pagamento','Cupom','Itens','Total'];
+  const lin=pedidos.map(p=>[p.num,data(p.criado),ST[p.status],p.nome,p.tel,p.ig,p.cidade,p.uf,ENT[p.entrega],p.cep,p.endereco,p.obs,p.pagamento,p.cupom,itensTxt(p),String(p.subtotal).replace('.',',')]);
+  const tsv=[cab,...lin].map(r=>r.map(c=>String(c??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+  navigator.clipboard.writeText(tsv).then(()=>{e.target.textContent='Copiado';setTimeout(()=>e.target.textContent='Copiar planilha',1500)},()=>{e.target.textContent='Não foi possível copiar'});
+});
+if(senha)carregar();
+}
+</script>
+</body>
+</html>

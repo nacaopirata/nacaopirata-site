@@ -1,0 +1,28 @@
+# Loja Nação Pirata (loja.nacaopirata.com)
+
+Pré-venda de lenços e camisetas. Página estática + duas funções do Cloudflare Pages + um banco D1.
+
+- `index.html` — a loja (vitrine, página de produto, sacola e pedido).
+- `admin/` — conferência dos pedidos, protegida por senha (loja.nacaopirata.com/admin).
+- `functions/api/pedido.js` — grava o pedido e devolve o número (NP-0001, NP-0002…).
+- `functions/api/admin/` — lista pedidos e muda status (aguardando, pago, entregue, cancelado).
+- `functions/_catalogo.js` — preços que valem no servidor. **Ao mudar produto ou preço, mude aqui e na lista `PRODUTOS` do `index.html`.**
+- `schema.sql` — tabela de pedidos.
+
+Esta pasta vive na branch `loja` do repositório do site, para não mexer no site principal.
+
+## Colocar no ar (uma vez)
+
+1. **Banco:** Cloudflare → Storage & Databases → D1 → Create → nome `loja-nacao`. Abra o banco → Console → cole o conteúdo de `schema.sql` → Execute.
+2. **Projeto:** Workers & Pages → Create → Pages → Connect to Git → `nacaopirata-site`.
+   - Production branch: `loja`
+   - Framework preset: None · Build command: vazio
+   - Root directory: `loja-app` · Build output directory: `.`
+   - Save and Deploy.
+3. **Ligações:** no projeto → Settings → Bindings → Add → D1 database → Variable name `DB` → banco `loja-nacao`.
+   Settings → Variables and Secrets → Add → tipo Secret → nome `ADMIN_SENHA` → a senha da página de pedidos.
+   Depois: Deployments → no último → Retry deployment (para valer as ligações).
+4. **Domínio:** no projeto → Custom domains → Set up a custom domain → `loja.nacaopirata.com`. O Cloudflare mostra o destino (algo como `nacaopirata-loja.pages.dev`).
+5. **Wix:** Domínios → nacaopirata.com → Gerenciar registros DNS → no registro CNAME `loja` (hoje aponta para a Nuvemshop), troque o valor pelo destino do passo 4. Pode levar algumas horas.
+
+Teste antes no endereço `.pages.dev` do projeto: faça um pedido e veja se ele aparece em `/admin`.
