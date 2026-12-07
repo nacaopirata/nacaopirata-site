@@ -196,7 +196,8 @@ const $=id=>document.getElementById(id);
 let filtro='todos',sacola=[],tam={},qtd=1,foto=0,etapa='sacola',pedido=null;
 try{sacola=JSON.parse(localStorage.getItem('np-sacola3')||'[]')}catch(e){}
 const salvar=()=>{try{localStorage.setItem('np-sacola3',JSON.stringify(sacola))}catch(e){}};
-const ref=new URLSearchParams(location.search).get('ref')||'';
+const ref=(()=>{let r=(new URLSearchParams(location.search).get('ref')||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,20);
+  try{if(r)localStorage.setItem('np-ref',r);else r=localStorage.getItem('np-ref')||''}catch(e){}return r})();
 
 function arte(p,vista=0){
   const f=p.fotos[Math.min(vista,p.fotos.length-1)];

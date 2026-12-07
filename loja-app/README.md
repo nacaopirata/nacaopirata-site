@@ -26,3 +26,9 @@ Esta pasta vive na branch `loja` do repositório do site, para não mexer no sit
 5. **Wix:** Domínios → nacaopirata.com → Gerenciar registros DNS → no registro CNAME `loja` (hoje aponta para a Nuvemshop), troque o valor pelo destino do passo 4. Pode levar algumas horas.
 
 Teste antes no endereço `.pages.dev` do projeto: faça um pedido e veja se ele aparece em `/admin`.
+
+## Vendedores e comissão
+No /admin, seção Vendedores: cadastre nome, código, WhatsApp, chave Pix e % (padrão 10%).
+O link do vendedor é `https://loja.nacaopirata.com/?ref=CODIGO`. O código fica salvo no navegador do comprador e vai no pedido como cupom.
+A comissão é calculada sobre os produtos (sem frete) dos pedidos pagos ou entregues. "Marcar como pago" registra que a comissão até aquele momento foi paga.
+A tabela `vendedores` é criada sozinha no primeiro acesso.

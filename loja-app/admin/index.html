@@ -41,6 +41,10 @@ tr:last-child td{border-bottom:0}
 .erro{color:#ff5a4e}
 .vazio{color:var(--mute);padding:28px;text-align:center}
 .oculto{display:none!important}
+.form-v{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px}
+.mini{min-height:32px;padding:5px 10px;font-size:11px}
+.ok{color:#58d68d}
+td.inativo{opacity:.45}
 @media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 12px}.stack td::before{content:attr(data-l);display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}}
 </style>
 </head>
@@ -61,6 +65,18 @@ tr:last-child td{border-bottom:0}
     <p style="color:var(--mute);margin:-4px 0 12px">Peças por produto e tamanho. "Pagas" conta só os pedidos com pagamento confirmado.</p>
     <div class="scroll"><table class="prod" id="prod"></table></div>
 
+    <h2>Vendedores</h2>
+    <p style="color:var(--mute);margin:-4px 0 12px">A comissão conta só pedidos pagos ou entregues que usaram o código do vendedor. A base é o valor dos produtos, sem frete.</p>
+    <form class="form-v" id="formV">
+      <input id="vNome" placeholder="Nome" aria-label="Nome do vendedor" required>
+      <input id="vCod" placeholder="Código (ex.: JOAO)" aria-label="Código do vendedor" maxlength="20">
+      <input id="vTel" placeholder="WhatsApp" aria-label="WhatsApp do vendedor" inputmode="tel">
+      <input id="vPix" placeholder="Chave Pix (para pagar)" aria-label="Chave Pix do vendedor">
+      <input id="vCom" type="number" min="0" max="50" step="0.5" value="10" aria-label="Comissão em %" title="Comissão em %">
+      <button class="red" type="submit">Salvar vendedor</button>
+    </form>
+    <div class="scroll"><table class="stack" id="vend"></table></div>
+
     <h2>Lista</h2>
     <div class="barra">
       <select id="fStatus" aria-label="Filtrar por status"><option value="">Todos os status</option><option value="aguardando">Aguardando pagamento</option><option value="pago">Pago</option><option value="entregue">Entregue</option><option value="cancelado">Cancelado</option></select>
@@ -78,7 +94,7 @@ const ST={aguardando:'Aguardando',pago:'Pago',entregue:'Entregue',cancelado:'Can
 const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-let senha='',pedidos=[];
+let senha='',pedidos=[],vendedores=[];
 try{senha=sessionStorage.getItem('np-senha')||''}catch(e){}
 
 async function api(url,opt={}){
@@ -88,7 +104,7 @@ async function api(url,opt={}){
   return j;
 }
 async function carregar(){
-  try{const j=await api('/api/admin/pedidos');pedidos=j.pedidos;$('login').classList.add('oculto');$('painel').classList.remove('oculto');desenhar()}
+  try{const [j,v]=await Promise.all([api('/api/admin/pedidos'),api('/api/admin/vendedores')]);pedidos=j.pedidos;vendedores=v.vendedores;$('login').classList.add('oculto');$('painel').classList.remove('oculto');desenhar()}
   catch(e){if(e.status===401){$('painel').classList.add('oculto');$('login').classList.remove('oculto');$('erroLogin').textContent=senha?'Senha incorreta.':''}else $('erro').textContent=e.message}
 }
 const data=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
@@ -105,6 +121,7 @@ function desenhar(){
   for(const p of ativos)for(const i of p.itens){const k=i.nome+'|'+i.t;m[k]=m[k]||{nome:i.nome,t:i.t,ag:0,pg:0};(p.status==='aguardando'?m[k].ag+=i.q:m[k].pg+=i.q)}
   const linhas=Object.values(m).sort((a,b)=>a.nome.localeCompare(b.nome)||a.t.localeCompare(b.t));
   $('prod').innerHTML=linhas.length?`<thead><tr><th>Produto</th><th>Tamanho</th><th>Pagas</th><th>Aguardando</th><th>Total</th></tr></thead><tbody>${linhas.map(l=>`<tr><td>${esc(l.nome)}</td><td>${esc(l.t==='UN'?'Único':l.t)}</td><td>${l.pg}</td><td>${l.ag}</td><td><b>${l.pg+l.ag}</b></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="vazio">Nenhum pedido ainda.</td></tr></tbody>';
+  desenharVend(pagos);
   const fs=$('fStatus').value,fe=$('fEnt').value,q=$('busca').value.trim().toLowerCase();
   const vis=pedidos.filter(p=>(!fs||p.status===fs)&&(!fe||p.entrega===fe)&&(!q||[p.num,p.nome,p.ig,p.cupom,p.tel].join(' ').toLowerCase().includes(q)));
   $('lista').innerHTML=vis.length?`<thead><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th>Entrega</th><th>Pagamento</th><th>Total</th><th>Status</th></tr></thead><tbody>${vis.map(p=>`<tr>
@@ -118,6 +135,46 @@ function desenhar(){
   </tr>`).join('')}</tbody>`:'<tbody><tr><td class="vazio">Nenhum pedido com esses filtros.</td></tr></tbody>';
 }
 
+const LOJA=location.origin;
+const codigoDe=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,20);
+function desenharVend(pagos){
+  const ag=pedidos.filter(p=>p.status==='aguardando');
+  const rows=vendedores.map(v=>{
+    const meus=pagos.filter(p=>p.cupom===v.codigo),esp=ag.filter(p=>p.cupom===v.codigo);
+    const vendido=meus.reduce((s,p)=>s+p.subtotal,0),com=Math.round(vendido*v.comissao)/100;
+    return {...v,n:meus.length,ne:esp.length,vendido,com,apagar:Math.max(0,com-v.pago)};
+  });
+  const semCad=[...new Set(pedidos.filter(p=>p.cupom&&!vendedores.some(v=>v.codigo===p.cupom)).map(p=>p.cupom))];
+  $('vend').innerHTML=rows.length?`<thead><tr><th>Vendedor</th><th>Link</th><th>Pedidos pagos</th><th>Vendido</th><th>Comissão</th><th>Já pago</th><th>A pagar</th><th></th></tr></thead><tbody>${rows.map(v=>`<tr>
+    <td data-l="Vendedor" class="${v.ativo?'':'inativo'}"><b>${esc(v.nome)}</b><small>${esc(v.codigo)} · ${esc(v.comissao)}%${v.ativo?'':' · pausado'}</small>${v.tel?`<small><a href="${wa(v.tel)}">${esc(v.tel)}</a></small>`:''}${v.pix?`<small>Pix: ${esc(v.pix)}</small>`:''}</td>
+    <td data-l="Link"><button type="button" class="mini" data-copiar="${esc(LOJA+'/?ref='+v.codigo)}">Copiar link</button><small>/?ref=${esc(v.codigo)}</small></td>
+    <td data-l="Pedidos pagos" class="n">${v.n}${v.ne?`<small>+${v.ne} aguardando</small>`:''}</td>
+    <td data-l="Vendido" class="n">${brl(v.vendido)}</td>
+    <td data-l="Comissão" class="n">${brl(v.com)}</td>
+    <td data-l="Já pago" class="n">${brl(v.pago)}</td>
+    <td data-l="A pagar" class="n"><b class="${v.apagar>0?'':'ok'}">${brl(v.apagar)}</b></td>
+    <td data-l="Ações">${v.apagar>0?`<button type="button" class="mini" data-pagar="${esc(v.codigo)}" data-valor="${v.com}">Marcar como pago</button> `:''}<button type="button" class="mini" data-editar="${esc(v.codigo)}">Editar</button> <button type="button" class="mini" data-ativo="${esc(v.codigo)}" data-para="${v.ativo?0:1}">${v.ativo?'Pausar':'Reativar'}</button></td>
+  </tr>`).join('')}</tbody>`:'<tbody><tr><td class="vazio">Nenhum vendedor cadastrado ainda.</td></tr></tbody>';
+  if(semCad.length)$('vend').insertAdjacentHTML('beforeend',`<tbody><tr><td colspan="8"><small>Cupons usados sem vendedor cadastrado: ${semCad.map(esc).join(', ')}</small></td></tr></tbody>`);
+}
+$('vNome').addEventListener('input',()=>{if(!$('vCod').dataset.mexido)$('vCod').value=codigoDe($('vNome').value)});
+$('vCod').addEventListener('input',()=>{$('vCod').dataset.mexido=1;$('vCod').value=$('vCod').value.toUpperCase().replace(/[^A-Z0-9-]/g,'')});
+$('formV').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{await api('/api/admin/vendedores',{method:'POST',body:JSON.stringify({acao:'salvar',nome:$('vNome').value,codigo:$('vCod').value||codigoDe($('vNome').value),tel:$('vTel').value,pix:$('vPix').value,comissao:$('vCom').value})});
+    $('formV').reset();$('vCom').value=10;delete $('vCod').dataset.mexido;$('erro').textContent='';carregar()}
+  catch(err){$('erro').textContent='Não foi possível salvar o vendedor: '+err.message;$('erro').scrollIntoView({block:'center'})}
+});
+$('vend').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.copiar){navigator.clipboard.writeText(b.dataset.copiar).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar link',1500)});return}
+  if(b.dataset.editar){const v=vendedores.find(x=>x.codigo===b.dataset.editar);$('vNome').value=v.nome;$('vCod').value=v.codigo;$('vCod').dataset.mexido=1;$('vTel').value=v.tel||'';$('vPix').value=v.pix||'';$('vCom').value=v.comissao;$('formV').scrollIntoView({block:'center'});$('vNome').focus();return}
+  try{
+    if(b.dataset.pagar)await api('/api/admin/vendedores',{method:'POST',body:JSON.stringify({acao:'pago',codigo:b.dataset.pagar,pago:b.dataset.valor})});
+    if(b.dataset.ativo)await api('/api/admin/vendedores',{method:'POST',body:JSON.stringify({acao:'ativo',codigo:b.dataset.ativo,ativo:b.dataset.para==='1'})});
+    carregar();
+  }catch(err){$('erro').textContent=err.message}
+});
 $('login').addEventListener('submit',e=>{e.preventDefault();senha=$('senha').value;try{sessionStorage.setItem('np-senha',senha)}catch(_){}carregar()});
 $('sair').addEventListener('click',()=>{senha='';try{sessionStorage.removeItem('np-senha')}catch(_){}location.reload()});
 $('atualizar').addEventListener('click',carregar);
