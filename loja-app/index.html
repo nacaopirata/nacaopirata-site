@@ -7,7 +7,7 @@
 <meta name="description" content="Lenços e camisetas da Nação Pirata. Pré-venda até 13/12, com retirada nos shows de João Pessoa e Olinda ou envio.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Loja Nação Pirata · Pré-venda">
-<meta property="og:description" content="Lenços e camisetas. Pré-venda até 13/12, retirada nos shows de João Pessoa (08/01) e Olinda (22/01) ou envio.">
+<meta property="og:description" content="Lenços e camisetas. Pré-venda até 13/12, retirada no Miçanga em João Pessoa (08/01) e no Enquanto Isso na Sala da Justiça em Olinda (22/01), ou envio.">
 <meta property="og:image" content="https://loja.nacaopirata.com/og.jpg">
 <meta property="og:url" content="https://loja.nacaopirata.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -199,7 +199,7 @@ const PRODUTOS=[
   {id:'cam-reg',cat:'CAM',nome:'Camiseta Máscara Reggae',preco:99.9,tams:['P','M','G','GG'],fotos:['cam-reg-2','cam-reg-1']}
 ];
 const DESC={LEN:'Lenço quadrado de 70 × 70 cm. Vai no pescoço, na cabeça, no pulso ou erguido no show.',CAM:'Camiseta com estampa da Nação Pirata. Modelagem unissex.'};
-const ENTREGA={jp:'Retirar em João Pessoa · show de 08/01',ol:'Retirar em Olinda · show de 22/01',envio:'Receber em casa'};
+const ENTREGA={jp:'Retirar em João Pessoa · Miçanga, 08/01',ol:'Retirar em Olinda · Enquanto Isso na Sala da Justiça, 22/01',envio:'Receber em casa'};
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -239,7 +239,7 @@ function produto(p){
         <button class="btn" type="button" id="comprar" ${t&&ABERTA()?'':'disabled'}>${!ABERTA()?'Pré-venda encerrada':t?'Comprar':'Escolha o tamanho'}</button></div>
       <div>
         <details open><summary>Descrição</summary><p>${DESC[p.cat]}</p></details>
-        <details><summary>Entrega e trocas</summary><p>Retirada em João Pessoa ou Olinda, combinada na DM depois do pedido: por carro de app antes do show (corrida por sua conta) ou no dia do evento, na banca da Nação quando houver. Envio pelos Correios a partir de Mossoró, com frete combinado na DM da Nação. Desistência em até 7 dias após receber; troca de tamanho em até 30 dias, sem uso.</p></details>
+        <details><summary>Entrega e trocas</summary><p>Retirada em João Pessoa (Miçanga, 08/01) ou Olinda (Enquanto Isso na Sala da Justiça, 22/01), combinada na DM depois do pedido: por carro de app antes do show (corrida por sua conta) ou no dia do evento, na banca da Nação quando houver. Envio pelos Correios a partir de Mossoró, com frete combinado na DM da Nação. Desistência em até 7 dias após receber; troca de tamanho em até 30 dias, sem uso.</p></details>
       </div>
     </div>
   </div>
