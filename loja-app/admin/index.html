@@ -44,6 +44,9 @@ tr:last-child td{border-bottom:0}
 .form-v{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px}
 .mini{min-height:32px;padding:5px 10px;font-size:11px}
 .ok{color:#58d68d}
+.forn{margin-bottom:18px}.forn h3{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin:0 0 8px}
+.forn input{width:80px;min-height:32px;padding:4px 8px;text-align:right}
+.forn .barra{margin:8px 0 0}
 td.inativo{opacity:.45}
 @media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 12px}.stack td::before{content:attr(data-l);display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}}
 </style>
@@ -64,6 +67,9 @@ td.inativo{opacity:.45}
     <h2>Estoque</h2>
     <p style="color:var(--mute);margin:-4px 0 12px">"Na mão" = entradas − saídas − pedidos entregues. "Livre" = na mão − pedidos pagos a entregar − aguardando pagamento. Livre negativo é o que falta produzir.</p>
     <div class="scroll"><table class="prod" id="prod"></table></div>
+    <h2>Pedido ao fornecedor</h2>
+    <p style="color:var(--mute);margin:-4px 0 12px">Pré-venda = peças pagas + aguardando. Coloque o extra que quer produzir para vender no show ou depois. Pedir = pré-venda − na mão + extra.</p>
+    <div id="forn"></div>
     <h2 style="font-size:20px">Lançar entrada ou saída</h2>
     <form class="form-v" id="formE">
       <select id="eTipo" aria-label="Tipo"><option value="1">Entrada (chegou peça)</option><option value="-1">Saída (venda no show, brinde, defeito)</option></select>
@@ -127,12 +133,13 @@ function desenhar(){
   const soma=a=>a.reduce((s,p)=>s+p.subtotal,0);
   $('kpis').innerHTML=[[ativos.length,'Pedidos'],[ativos.filter(p=>p.status==='aguardando').length,'Aguardando'],[pagos.length,'Pagos'],[brl(soma(pagos)),'Recebido'],[brl(soma(ativos.filter(p=>p.status==='aguardando'))),'A receber']]
     .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
-  const m={},chave=(id,t)=>id+'|'+t,linha=(id,t,nome)=>m[chave(id,t)]=m[chave(id,t)]||{nome:nome||(catalogo[id]||{}).nome||id,t,mov:0,ent:0,pg:0,ag:0};
+  const m={},chave=(id,t)=>id+'|'+t,linha=(id,t,nome)=>m[chave(id,t)]=m[chave(id,t)]||{id,nome:nome||(catalogo[id]||{}).nome||id,t,mov:0,ent:0,pg:0,ag:0};
   for(const[id,c]of Object.entries(catalogo))for(const t of c.tams)linha(id,t,c.nome);
   for(const x of movs)linha(x.produto,x.tam).mov+=x.qtd;
   for(const p of ativos)for(const i of p.itens){const l=linha(i.id,i.t,i.nome);if(p.status==='entregue')l.ent+=i.q;else if(p.status==='pago')l.pg+=i.q;else l.ag+=i.q}
   const linhas=Object.values(m).map(l=>({...l,mao:l.mov-l.ent,livre:l.mov-l.ent-l.pg-l.ag}));
   $('prod').innerHTML=`<thead><tr><th>Produto</th><th>Tamanho</th><th>Na mão</th><th>Pagas a entregar</th><th>Aguardando</th><th>Entregues</th><th>Livre</th></tr></thead><tbody>${linhas.map(l=>`<tr><td>${esc(l.nome)}</td><td>${esc(l.t==='UN'?'Único':l.t)}</td><td>${l.mao}</td><td>${l.pg}</td><td>${l.ag}</td><td>${l.ent}</td><td><b class="${l.livre<0?'erro':''}">${l.livre<0?'Falta '+(-l.livre):l.livre}</b></td></tr>`).join('')}</tbody>`;
+  desenharForn(linhas);
   const nomeP=id=>(catalogo[id]||{}).nome||id;
   $('movs').innerHTML=movs.length?`<thead><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Obs</th><th></th></tr></thead><tbody>${movs.slice(0,200).map(x=>`<tr><td data-l="Data">${data(x.criado)}</td><td data-l="Produto">${esc(nomeP(x.produto))}${x.tam!=='UN'?' '+esc(x.tam):''}</td><td data-l="Qtd" class="n"><b class="${x.qtd<0?'erro':'ok'}">${x.qtd>0?'+':''}${x.qtd}</b></td><td data-l="Obs">${esc(x.obs)}</td><td><button type="button" class="mini" data-apagar="${x.id}">Desfazer</button></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="vazio">Nenhum lançamento ainda.</td></tr></tbody>';
   desenharVend(pagos);
@@ -188,6 +195,31 @@ $('vend').addEventListener('click',async e=>{
     if(b.dataset.ativo)await api('/api/admin/vendedores',{method:'POST',body:JSON.stringify({acao:'ativo',codigo:b.dataset.ativo,ativo:b.dataset.para==='1'})});
     carregar();
   }catch(err){$('erro').textContent=err.message}
+});
+let extra={};try{extra=JSON.parse(localStorage.getItem('np-extra')||'{}')}catch(e){}
+let fornLinhas=[];
+function desenharForn(linhas){
+  fornLinhas=linhas.map(l=>{const id=l.id;const k=id+'|'+l.t,ex=Number(extra[k]||0),pv=l.pg+l.ag;
+    return {...l,id,k,forn:(catalogo[id]||{}).forn||'Outros',pv,ex,pedir:Math.max(0,pv-Math.max(0,l.mao))+ex}});
+  const grupos=[...new Set(fornLinhas.map(l=>l.forn))];
+  $('forn').innerHTML=grupos.map(g=>{const ls=fornLinhas.filter(l=>l.forn===g),tot=ls.reduce((s,l)=>s+l.pedir,0);
+    return `<div class="forn"><h3>${esc(g)}</h3><div class="scroll"><table class="prod"><thead><tr><th>Produto</th><th>Tamanho</th><th>Pré-venda</th><th>Na mão</th><th>Extra</th><th>Pedir</th></tr></thead><tbody>${ls.map(l=>`<tr><td>${esc(l.nome)}</td><td>${esc(l.t==='UN'?'Único':l.t)}</td><td>${l.pv}</td><td>${l.mao}</td><td><input type="number" min="0" step="1" value="${l.ex||''}" placeholder="0" data-extra="${esc(l.k)}" aria-label="Extra de ${esc(l.nome)} ${esc(l.t)}"></td><td><b>${l.pedir}</b></td></tr>`).join('')}<tr><td colspan="5"><b>Total</b></td><td><b>${tot}</b></td></tr></tbody></table></div>
+    <div class="barra"><button type="button" class="mini" data-copiarforn="${esc(g)}">Copiar pedido</button><button type="button" class="mini" data-chegou="${esc(g)}" ${tot?'':'disabled'}>Registrar chegada do lote</button></div></div>`}).join('');
+}
+$('forn').addEventListener('change',e=>{const i=e.target.closest('input[data-extra]');if(!i)return;const v=Math.max(0,Math.trunc(Number(i.value)||0));if(v)extra[i.dataset.extra]=v;else delete extra[i.dataset.extra];try{localStorage.setItem('np-extra',JSON.stringify(extra))}catch(_){}desenhar()});
+$('forn').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const g=b.dataset.copiarforn||b.dataset.chegou,ls=fornLinhas.filter(l=>l.forn===g&&l.pedir>0);
+  if(b.dataset.copiarforn){
+    const txt=`Pedido Nação Pirata · ${g}\n`+ls.map(l=>`${l.pedir}× ${l.nome}${l.t!=='UN'?' · '+l.t:''}`).join('\n')+`\nTotal: ${ls.reduce((s,l)=>s+l.pedir,0)} peças`;
+    navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar pedido',1500)});return}
+  if(!b.dataset.confirmar){b.dataset.confirmar=1;b.textContent='Confirmar: lançar '+ls.reduce((s,l)=>s+l.pedir,0)+' peças como entrada';b.classList.add('red');return}
+  b.disabled=true;
+  try{const dt=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    for(const l of ls)await api('/api/admin/estoque',{method:'POST',body:JSON.stringify({produto:l.id,tam:l.t,qtd:l.pedir,obs:`Lote ${g} ${dt}`})});
+    for(const l of ls)delete extra[l.k];try{localStorage.setItem('np-extra',JSON.stringify(extra))}catch(_){}
+    carregar()}
+  catch(err){b.disabled=false;$('erro').textContent='Não foi possível registrar a chegada: '+err.message}
 });
 function preencherProd(){
   if($('eProd').options.length)return;

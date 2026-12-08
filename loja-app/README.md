@@ -37,3 +37,8 @@ A tabela `vendedores` é criada sozinha no primeiro acesso.
 No /admin, seção Estoque. Lance entradas (peças que chegaram) e saídas (venda no show, brinde, defeito).
 Na mão = entradas − saídas − pedidos entregues. Livre = na mão − pagos a entregar − aguardando. Livre negativo = falta produzir.
 A tabela `estoque_mov` é criada sozinha no primeiro acesso.
+
+## Pedido ao fornecedor
+Camisetas: Ras. Lenços: Repet (campo `forn` no `_catalogo.js`).
+Pedir = pré-venda (pagas + aguardando) − na mão + extra. O extra fica salvo no navegador.
+"Copiar pedido" gera o texto para mandar ao fornecedor. "Registrar chegada do lote" lança tudo como entrada no estoque.
