@@ -58,3 +58,11 @@ O SKU de cada produto do site vem do campo `sku` do `_catalogo.js` + tamanho. /a
 ## Aviso no Telegram
 Segredo `TG_TOKEN` (token do bot do BotFather). O chat é descoberto sozinho depois do /start no bot e fica em docs config/telegram. Botão "Testar aviso do Telegram" em Pedidos do site.
 Depois de cadastrar ou trocar um segredo, é preciso publicar de novo (Deployments → lista "All deployments" → ⋯ na linha → Retry deployment, ou qualquer commit novo no branch loja).
+
+## Vitrine pelo /gestao
+
+- Os produtos da loja vêm do /gestao. No cadastro do produto, a seção "Loja online" tem: "Mostrar na loja", posição na vitrine, fotos (a primeira é a capa), descrição, características, cuidados, formas de usar e observação.
+- Preço e tamanhos da loja são os das variações do produto (só entram tamanhos com preço maior que zero).
+- `/api/catalogo` entrega a vitrine; `/api/pedido` confere preço e tamanho pelo mesmo catálogo e grava o SKU de cada item.
+- Fotos enviadas pelo /gestao são reduzidas no navegador (até 1400 px) e guardadas na tabela `fotos_loja`, servidas em `/api/foto/<id>`.
+- Na primeira abertura, os 8 produtos originais recebem os textos e fotos de `functions/_loja_semente.js`. Se o catálogo falhar, a loja usa a lista fixa do index.html.

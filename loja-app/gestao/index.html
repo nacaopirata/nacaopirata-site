@@ -77,6 +77,8 @@ tbody tr:hover td{background:rgba(255,255,255,.025)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
 .pcard{background:var(--card);border-radius:var(--r);padding:16px;cursor:pointer;border:1px solid transparent;text-align:left;display:flex;flex-direction:column;gap:10px}
 .pcard:hover{border-color:var(--line)}
+fieldset.loja{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px;margin:0}fieldset.loja legend{padding:0 6px;font-weight:500}
+.lfotos{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.lfoto{display:flex;flex-direction:column;align-items:center;gap:4px}.lfoto img{width:84px;height:84px;object-fit:cover;border-radius:8px;background:#222}.lfoto .btn{padding:2px 8px}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .chip{border:1px solid var(--line);border-radius:99px;padding:6px 13px;background:transparent;cursor:pointer;font-weight:500}
@@ -275,7 +277,7 @@ function vProdutos(){
   const card=p=>{const vs=p.variantes||[];
     const tot=vs.reduce((a,v)=>a+qPolos(st,v.sku)+qConsig(st,v.sku),0);const pr=vs.map(v=>Number(v.preco)||0).filter(x=>x>0);
     const preco=pr.length?(Math.min(...pr)===Math.max(...pr)?brl(pr[0]):brl(Math.min(...pr))+' a '+brl(Math.max(...pr))):'Preço a definir';
-    const f=S.fotos[p.id];return`<button class="pcard" data-a="prod" data-id="${esc(p.id)}"><div class="glyph">${f?`<img src="${esc(f)}" alt="">`:esc((p.cod||'').split('-').slice(1).join('-')||p.cat||'')}</div><b>${esc(p.nome)}${p.preVenda?' <span class="pill low">Pré-venda</span>':''}</b>
+    const f=S.fotos[p.id]||(p.loja&&p.loja.fotos&&p.loja.fotos[0]);return`<button class="pcard" data-a="prod" data-id="${esc(p.id)}"><div class="glyph">${f?`<img src="${esc(f)}" alt="">`:esc((p.cod||'').split('-').slice(1).join('-')||p.cat||'')}</div><b>${esc(p.nome)}${p.preVenda?' <span class="pill low">Pré-venda</span>':''}${p.loja&&p.loja.vitrine&&!p.arquivado?' <span class="pill ok">Na loja</span>':''}</b>
       <div class="meta"><span>${vs.length} ${vs.length===1?'variação':'variações'}</span><span>${tot} em estoque</span></div><div class="meta"><span>${preco}</span><span class="sku">${esc(p.cod||'')}</span></div></button>`};
   const linha=v=>`<tr><td class="sku">${esc(v.sku)}</td><td>${esc(v.prod.nome)}</td><td>${esc(v.tam)}</td><td class="n">${brl(v.preco)}</td><td class="n">${brl(v.custo)}</td>
     <td class="n">${v.preco>0?Math.round((v.preco-v.custo)/v.preco*100)+'%':''}</td><td class="n">${Number(v.min)||0}</td><td class="n">${v.prod.peso||''}</td><td><button class="btn sm" data-a="prod" data-id="${esc(v.prod.id)}">${S.canAdmin?'Editar':'Ver'}</button></td></tr>`;
@@ -369,7 +371,7 @@ function vendasSite(){
   const info=sku=>{for(const p of prods)for(const v of p.variantes||[])if(v.sku===sku)return{p,v};return null};
   return DADOS.pedidos.filter(p=>p.status==='pago'||p.status==='entregue').map(p=>{
     const vd=p.cupom?vends.find(v=>v.cupom&&slug(v.cupom)===slug(p.cupom)):null;
-    const itens=p.itens.map(i=>{const sku=(DADOS.skus[i.id]||String(i.id).toUpperCase())+'-'+i.t,x=info(sku);return{sku,nome:x?x.p.nome+' '+x.v.tam:i.nome+' '+i.t,qtd:i.q,preco:i.preco,custo:x?Number(x.v.custo)||0:0}});
+    const itens=p.itens.map(i=>{const sku=i.sku||(DADOS.skus[i.id]||String(i.id).toUpperCase())+'-'+i.t,x=info(sku);return{sku,nome:x?x.p.nome+' '+x.v.tam:i.nome+' '+i.t,qtd:i.q,preco:i.preco,custo:x?Number(x.v.custo)||0:0}});
     const d=new Date(p.criado);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
     return{id:'site-'+p.num,pedido:p.num,data:d.toISOString().slice(0,10),canal:'site',local:'mossoro',vendedor:vd?vd.id:null,comPct:vd?(Number(vd.comissao)>0?Number(vd.comissao):Number(cfg.pv)||0):null,itens,total:p.subtotal,pag:p.pagamento==='cartao'?'Cartão':'Pix',freteLoja:0,obs:'Pedido '+p.num+' · '+p.nome,status:'ok',criado:p.criado}})}
 const LIS={col:{},doc:{}};
@@ -437,6 +439,8 @@ function dProd(id,cat0,srcId){
   const p=S.prods.find(x=>x.id===id),novo=!p,src=novo&&srcId?S.prods.find(x=>x.id===srcId):null,d=p||src;if(novo&&!catIds().length)return toast('Crie uma categoria antes de cadastrar produtos.');
   let vs=p?p.variantes.map(v=>({...v})):src?(src.variantes||[]).map(v=>({tam:v.tam,preco:v.preco,custo:v.custo,min:v.min,novo:true})):[{tam:'UN',preco:0,custo:0,min:0,novo:true}];
   const usos=p?usosDe(p):0;
+  const L0=(d&&d.loja)||{};let lf=(L0.fotos||[]).slice();
+  const thumbs=()=>lf.length?lf.map((u,i)=>`<div class="lfoto"><img src="${esc(u)}" alt="Foto ${i+1}">${i?`<button type="button" class="btn sm" data-lmv="${i}" aria-label="Mover para a esquerda">←</button>`:'<span class="mute" style="font-size:11.5px">Capa</span>'}<button type="button" class="btn sm" data-lrm="${i}" aria-label="Remover foto">×</button></div>`).join(''):'<span class="mute" style="font-size:12.5px">Nenhuma foto na loja ainda.</span>';
   const rows=()=>vs.map((v,i)=>`<div class="vrow"><input type="text" id="vt${i}" value="${esc(v.tam)}" aria-label="Tamanho"${v.novo?'':' disabled'}><input type="number" step="0.01" min="0" id="vp${i}" value="${v.preco||''}" aria-label="Preço"><input type="number" step="0.01" min="0" id="vc${i}" value="${v.custo||''}" aria-label="Custo"><input type="number" min="0" id="vm${i}" value="${v.min||''}" aria-label="Mínimo">${usado(v)?`<button type="button" class="btn sm" disabled title="Já tem estoque ou vendas registradas">×</button>`:`<button type="button" class="btn sm" data-rmv="${i}" aria-label="Remover tamanho">×</button>`}</div>`).join('');
   const usado=v=>!!v.sku&&(S.movs.some(m=>m.sku===v.sku)||S.vendas.some(s=>(s.itens||[]).some(i=>i.sku===v.sku)));
   const sync=()=>vs.forEach((v,i)=>{if(v.novo)v.tam=val('vt'+i);v.preco=num(val('vp'+i));v.custo=num(val('vc'+i));v.min=Math.round(num(val('vm'+i)))});
@@ -447,6 +451,13 @@ function dProd(id,cat0,srcId){
     <div class="fg"><label>Peso embalado (g)<input type="number" min="0" id="pp" value="${d&&d.peso||''}"></label><label>Comp. (cm)<input type="number" min="0" id="px" value="${d&&d.comp||''}"></label><label>Larg. (cm)<input type="number" min="0" id="py" value="${d&&d.larg||''}"></label><label>Alt. (cm)<input type="number" min="0" id="pz" value="${d&&d.alt||''}"></label></div>
     <div class="fg"><label>${src&&S.fotos[src.id]?'Foto (vazio = usar a mesma do original)':'Foto do produto'}<input type="file" id="pf" accept="image/*"></label><label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="ppv"${d&&d.preVenda?' checked':''}>Em pré-venda (vende sem estoque)</label><label>Prazo de entrega da pré-venda<input type="text" id="ppz" value="${esc(d&&d.prazo||'')}" placeholder="30 dias após o pedido"></label></div>
     <label>Tabela de medidas (uma linha por tamanho, em cm)<textarea id="pmd" placeholder="P: 50 largura x 70 comprimento">${esc(d&&d.medidas||'')}</textarea></label>
+    <fieldset class="loja"><legend>Loja online</legend>
+    <div class="fg"><label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="plv"${L0.vitrine?' checked':''}>Mostrar na loja</label><label>Posição na vitrine<input type="number" min="1" id="plo" value="${esc(L0.ordem||'')}" placeholder="1 = primeiro"></label></div>
+    <div><span class="mute" style="font-size:12.5px">Fotos da loja (a primeira é a capa)</span><div id="plfotos" class="lfotos">${thumbs()}</div><label class="btn sm" style="display:inline-flex;margin-top:8px">Adicionar fotos<input type="file" id="plf" accept="image/*" multiple hidden></label> <span id="plst" class="mute" style="font-size:12.5px"></span></div>
+    <label>Descrição (deixe uma linha em branco entre parágrafos)<textarea id="pls" rows="6">${esc(L0.sobre||'')}</textarea></label>
+    <div class="fg"><label>Características (uma por linha)<textarea id="plc" rows="4" placeholder="Cor: Preta&#10;Tecido: 100% algodão">${esc(L0.car||'')}</textarea></label><label>Cuidados (um por linha)<textarea id="plk" rows="4">${esc(L0.cuid||'')}</textarea></label></div>
+    <div class="fg"><label>Formas de usar (opcional, uma por linha)<textarea id="plu" rows="3">${esc(L0.usar||'')}</textarea></label><label>Observação (opcional)<textarea id="plb" rows="3">${esc(L0.obs||'')}</textarea></label></div>
+    </fieldset>
     <div class="vrow mute" style="font-size:12.5px"><span>Tamanho</span><span>Preço (R$)</span><span>Custo (R$)</span><span>Estoque mínimo</span><span></span></div><div id="vrows" style="display:flex;flex-direction:column;gap:8px">${rows()}</div>
     <div><button type="button" class="btn sm" id="addv">Adicionar tamanho</button></div>
     <p class="mute" style="margin:0;font-size:12.5px">O SKU é montado como CATEGORIA-MODELO-TAMANHO e não muda depois de criado.</p>`,async()=>{
@@ -458,11 +469,20 @@ function dProd(id,cat0,srcId){
       for(const v of vs){const tam=slug(v.tam);if(!tam){if(v.novo)continue;return'Todo tamanho precisa de um código, como P, M ou UN.'}const sku=v.sku||cod+'-'+tam;if(seen.has(sku))return'O tamanho '+tam+' aparece mais de uma vez. Remova a linha repetida.';seen.add(sku);
         variantes.push({sku,tam:v.sku?v.tam:tam,preco:v.preco,custo:v.custo,min:v.min})}
       if(!variantes.length)return'Informe pelo menos um tamanho, como P, M ou UN.';
-      await db.doc('produtos/'+pid).set({nome,cat,cod,variantes,peso:num(val('pp')),comp:num(val('px')),larg:num(val('py')),alt:num(val('pz')),medidas:val('pmd'),preVenda:$('#ppv').checked,prazo:val('ppz'),arquivado:p?!!p.arquivado:false,criado:p?p.criado||null:new Date().toISOString()});
+      const loja={slug:(p&&p.loja&&p.loja.slug)||pid,vitrine:$('#plv').checked,ordem:Math.round(num(val('plo')))||0,sobre:val('pls'),car:val('plc'),cuid:val('plk'),usar:val('plu'),obs:val('plb'),fotos:lf.slice()};
+      if(loja.vitrine&&!lf.length)return'Para mostrar na loja, adicione pelo menos uma foto.';
+      if(loja.vitrine&&!variantes.some(v=>v.preco>0))return'Para mostrar na loja, defina o preço de venda.';
+      await db.doc('produtos/'+pid).set({loja,nome,cat,cod,variantes,peso:num(val('pp')),comp:num(val('px')),larg:num(val('py')),alt:num(val('pz')),medidas:val('pmd'),preVenda:$('#ppv').checked,prazo:val('ppz'),arquivado:p?!!p.arquivado:false,criado:p?p.criado||null:new Date().toISOString()});
       const fl=$('#pf').files[0];if(fl){const img=await reduz(fl);if(img)await db.doc('fotos/'+pid).set({img})}else if(src&&S.fotos[src.id])await db.doc('fotos/'+pid).set({img:S.fotos[src.id]});
       toast('Produto salvo')});
-  draw();dlg.onchange=null;$('#dok').hidden=!S.canAdmin;
-  dlg.onclick=e=>{if(e.target.id==='addv'){sync();const b=vs[0]||{};vs.push({tam:'',preco:b.preco,custo:b.custo,min:b.min,novo:true});$('#vrows').innerHTML=rows()}
+  draw();$('#dok').hidden=!S.canAdmin;
+  dlg.onchange=async e=>{if(e.target.id!=='plf')return;const fs=[...e.target.files];e.target.value='';
+    for(const [n,f] of fs.entries()){$('#plst').textContent='Enviando foto '+(n+1)+' de '+fs.length+'…';
+      try{const img=await reduzLoja(f);if(!img)throw new Error('Não foi possível ler essa imagem.');const r=await api('/api/gestao/foto',{method:'POST',body:JSON.stringify({img})});lf.push(r.url);$('#plfotos').innerHTML=thumbs()}catch(x){toast(x.message||'Falha ao enviar a foto.')}}
+    $('#plst').textContent=fs.length?'Fotos enviadas. Clique em Salvar para aplicar.':''};
+  dlg.onclick=e=>{const ds=e.target.dataset||{};if(ds.lrm!==undefined){lf.splice(+ds.lrm,1);$('#plfotos').innerHTML=thumbs();return}
+    if(ds.lmv!==undefined){const i=+ds.lmv;[lf[i-1],lf[i]]=[lf[i],lf[i-1]];$('#plfotos').innerHTML=thumbs();return}
+    if(e.target.id==='addv'){sync();const b=vs[0]||{};vs.push({tam:'',preco:b.preco,custo:b.custo,min:b.min,novo:true});$('#vrows').innerHTML=rows()}
     else if(e.target.dataset&&e.target.dataset.rmv!==undefined){sync();vs.splice(+e.target.dataset.rmv,1);if(!vs.length)vs.push({tam:'',preco:0,custo:0,min:0,novo:true});$('#vrows').innerHTML=rows()}};
 }
 function usosDe(p){const skus=new Set((p.variantes||[]).map(v=>v.sku));return S.movs.filter(m=>skus.has(m.sku)).length+S.vendas.filter(s=>(s.itens||[]).some(i=>skus.has(i.sku))).length}
@@ -473,6 +493,8 @@ function dDelProd(id){const p=S.prods.find(x=>x.id===id);if(!p)return;
 function dArq(id){const p=S.prods.find(x=>x.id===id);if(!p)return;const vai=!p.arquivado;
   openDlg(`<h2>${vai?'Arquivar':'Reativar'} ${esc(p.nome)}</h2><p style="margin:0">${vai?'Como o produto já tem estoque ou vendas, ele não pode ser excluído sem apagar o histórico. Arquivado, ele sai do catálogo e das listas de venda e entrada, mas o histórico e o saldo continuam no Estoque.':'O produto volta ao catálogo e às listas de venda e entrada.'}</p>`,async()=>{
     const {id:_,...rest}=p;await db.doc('produtos/'+id).set({...rest,arquivado:vai});toast(vai?'Produto arquivado':'Produto reativado')});$('#dok').textContent=vai?'Arquivar':'Reativar';dlg.onclick=dlg.onchange=null}
+async function reduzLoja(file){try{const bm=await createImageBitmap(file),k=Math.min(1,1400/Math.max(bm.width,bm.height)),w=Math.round(bm.width*k),h=Math.round(bm.height*k),c=document.createElement('canvas');c.width=c.height=Math.max(w,h);
+  c.getContext('2d').drawImage(bm,(c.width-w)/2,(c.height-h)/2,w,h);let u=c.toDataURL('image/webp',.82);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',.85);return u}catch(e){return null}}
 async function reduz(file){try{const bm=await createImageBitmap(file),k=Math.min(1,520/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
   c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}catch(_){toast('Não foi possível ler essa imagem.');return null}}
 function dCat(){

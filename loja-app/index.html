@@ -191,7 +191,7 @@ const PIX='nacaopiratabs@gmail.com';
 // Fim da pré-venda: 13/12 às 23:59 (horário de Brasília). Mantenha igual ao PREVENDA_FIM de functions/_catalogo.js.
 const FIM=Date.parse('2026-12-14T02:59:59Z');const ABERTA=()=>Date.now()<FIM;
 const PREVIA=location.protocol==='file:'||!/nacaopirata\.com$|\.pages\.dev$|^localhost$|^127\./.test(location.hostname);
-const PRODUTOS=[
+let PRODUTOS=[
   {id:'len-nap',cat:'LEN',nome:'Lenço Nação Pirata',preco:79.9,tams:['UN'],fotos:['len-nap-1']},
   {id:'len-fut',cat:'LEN',nome:'Lenço O Futuro Não Demora',preco:79.9,tams:['UN'],fotos:['len-fut-1']},
   {id:'len-omd',cat:'LEN',nome:'Lenço O Mundo Dá Voltas',preco:79.9,tams:['UN'],fotos:['len-omd-1']},
@@ -205,12 +205,16 @@ const SOBRE={"len-sul": ["O Lenço Sulamericano reproduz a criação visual orig
 const COR={"cam-pe": "Branca", "cam-reg": "Vermelha"};
 const FICHA={LEN:{car:['Dimensões: 70 × 70 cm','Tecido: Tactel','Acabamento: costura nas bordas','Estampa: impressão em uma face'],obs:'As dimensões podem variar de 2 a 3 cm, para mais ou para menos, por causa do processo de produção.',usar:['No pescoço, na cabeça ou amarrado como bandana','Como top ou acessório para compor o visual','Nos shows, festivais e encontros da Pirataria','Na decoração de paredes, ambientes ou outros espaços'],cuid:['Lavar de preferência à mão, com água fria e sabão neutro','Não usar alvejantes','Não torcer a peça','Secar à sombra','Evitar passar o ferro direto sobre a estampa']},
 CAM:{car:['Tecido: 100% algodão','Estampa: DTF','Tamanhos: P, M, G e GG'],usar:null,cuid:['Lavar de preferência do lado avesso','Não usar alvejantes','Evitar deixar de molho','Não passar o ferro direto sobre a estampa','Secar à sombra']}};
-const lista=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-function ficha(p){const f=FICHA[p.cat],car=COR[p.id]?['Cor: '+COR[p.id],...f.car]:f.car;
-  return `<details open><summary>Descrição</summary>${(SOBRE[p.id]||[]).map(x=>`<p>${x}</p>`).join('')}</details>
-  <details><summary>Características</summary>${lista(car)}${f.obs?`<p>${f.obs}</p>`:''}</details>
-  ${f.usar?`<details><summary>Formas de usar</summary>${lista(f.usar)}</details>`:''}
-  <details><summary>Cuidados</summary>${lista(f.cuid)}</details>`}
+const lista=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+// Lista fixa de reserva, usada só se o catálogo do /gestao não responder.
+PRODUTOS=PRODUTOS.map((p,n)=>{const f=FICHA[p.cat];return{...p,ordem:n+1,precos:Object.fromEntries(p.tams.map(t=>[t,p.preco])),fotos:p.fotos.map(x=>'/fotos/'+x+'.webp'),
+  sobre:(SOBRE[p.id]||[]).map(x=>x.replace(/<\/?i>/g,'')),car:COR[p.id]?['Cor: '+COR[p.id],...f.car]:f.car,obs:f.obs||'',usar:f.usar||[],cuid:f.cuid}});
+let CATS=[{id:'LEN',nome:'Lenços'},{id:'CAM',nome:'Camisetas'}];
+function ficha(p){
+  return `${p.sobre.length?`<details open><summary>Descrição</summary>${p.sobre.map(x=>`<p>${esc(x)}</p>`).join('')}</details>`:''}
+  ${p.car.length||p.obs?`<details><summary>Características</summary>${p.car.length?lista(p.car):''}${p.obs?`<p>${esc(p.obs)}</p>`:''}</details>`:''}
+  ${p.usar.length?`<details><summary>Formas de usar</summary>${lista(p.usar)}</details>`:''}
+  ${p.cuid.length?`<details><summary>Cuidados</summary>${lista(p.cuid)}</details>`:''}`}
 const ENTREGA={jp:'Retirar em João Pessoa · Miçanga, 08/01',ol:'Retirar em Olinda · Enquanto Isso na Sala da Justiça, 22/01',envio:'Receber em casa'};
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -222,21 +226,21 @@ const ref=(()=>{let r=(new URLSearchParams(location.search).get('ref')||'').trim
   try{if(r)localStorage.setItem('np-ref',r);else r=localStorage.getItem('np-ref')||''}catch(e){}return r})();
 
 function arte(p,vista=0){
-  const f=p.fotos[Math.min(vista,p.fotos.length-1)];
-  return `<img src="fotos/${f}.webp" alt="${esc(p.nome)}" loading="lazy" decoding="async">`;
+  const f=p.fotos[Math.min(vista,p.fotos.length-1)];if(!f)return'';
+  return `<img src="${esc(location.protocol==='file:'?f.replace(/^\//,''):f)}" alt="${esc(p.nome)}" loading="lazy" decoding="async">`;
 }
 
 const card=p=>`<a class="card" href="#produto-${p.id}"><div class="tile"><span class="tag">Pré-venda</span>${arte(p)}</div><div class="legenda"><h3>${esc(p.nome)}</h3><small>${brl(p.preco)}</small><span class="seta" aria-hidden="true">↗</span></div></a>`;
 
 function home(){
   const lista=PRODUTOS.filter(p=>filtro==='todos'||p.cat===filtro);
-  const f=[['todos','Todos',PRODUTOS.length],['LEN','Lenços',PRODUTOS.filter(p=>p.cat==='LEN').length],['CAM','Camisetas',PRODUTOS.filter(p=>p.cat==='CAM').length]];
+  const f=[['todos','Todos',PRODUTOS.length],...CATS.map(c=>[c.id,c.nome,PRODUTOS.filter(p=>p.cat===c.id).length]).filter(x=>x[2])];
   $('app').innerHTML=`<div class="wrap"><h1 class="sr">Loja Nação Pirata</h1><div class="barra" role="group" aria-label="Filtrar">${f.map(([k,n,c])=>`<button class="pill" type="button" data-f="${k}" aria-pressed="${filtro===k}">${n} (${c})</button>`).join('')}<span class="sp"></span>${ABERTA()?'<span class="alerta">Pré-venda até 13/12</span>':'<span class="alerta" style="animation:none">Pré-venda encerrada</span>'}</div>
     <div class="grade">${lista.map(card).join('')}</div></div>`;
 }
 
 function produto(p){
-  const t=tam[p.id]||(p.tams.length===1?'UN':'');
+  const t=tam[p.id]||(p.tams.length===1?p.tams[0]:'');
   const nomes=p.fotos.map((_,i)=>'Foto '+(i+1));
   $('app').innerHTML=`<div class="wrap"><a class="voltar" href="#">← Loja</a>
   <div class="prod">
@@ -244,7 +248,7 @@ function produto(p){
       ${nomes.length>1?`<div class="thumbs">${nomes.map((n,i)=>`<button type="button" data-foto="${i}" aria-pressed="${i===foto}" aria-label="${n}"><div class="tile">${arte(p,i)}</div></button>`).join('')}</div>`:''}</div>
     <div class="info">
       <h1>${esc(p.nome)}</h1>
-      <div class="preco">${brl(p.preco)}</div>
+      <div class="preco">${brl(t?p.precos[t]:p.preco)}</div>
       <div class="nota">Pré-venda · retirada em 08/01 ou 22/01, ou envio em janeiro</div>
       ${p.tams.length>1?`<div><div class="rot">Tamanho${t?': '+t:''}</div><div class="tams">${p.tams.map(x=>`<button type="button" data-t="${x}" aria-pressed="${x===t}">${x}</button>`).join('')}</div></div>`:''}
       <div class="lin"><div class="qtd"><button type="button" id="menos" aria-label="Menos">−</button><span>${qtd}</span><button type="button" id="mais" aria-label="Mais">+</button></div>
@@ -343,7 +347,7 @@ document.addEventListener('click',ev=>{
   switch(b.id){
     case'menos':if(qtd>1&&p){qtd--;produto(p)}break;
     case'mais':if(p){qtd++;produto(p)}break;
-    case'comprar':if(p){const t=tam[p.id]||'UN',i=sacola.find(x=>x.id===p.id&&x.t===t);i?i.q+=qtd:sacola.push({id:p.id,nome:p.nome,preco:p.preco,t,q:qtd});salvar();conta();abrir('sacola')}break;
+    case'comprar':if(p){const t=tam[p.id]||p.tams[0],i=sacola.find(x=>x.id===p.id&&x.t===t);i?i.q+=qtd:sacola.push({id:p.id,nome:p.nome,preco:p.precos[t],t,q:qtd});salvar();conta();abrir('sacola')}break;
     case'abrir':abrir('sacola');break;
     case'fechar':case'fechar2':fechar();break;
     case'irDados':etapa='dados';desenhar();totais();break;
@@ -359,6 +363,11 @@ $('topo').addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavi
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 addEventListener('hashchange',rota);
 conta();rota();
+// Vitrine vem do /gestao. Se falhar, segue com a lista de reserva acima.
+if(!PREVIA)fetch('/api/catalogo').then(r=>r.ok?r.json():null).then(j=>{if(!j||!Array.isArray(j.produtos)||!j.produtos.length)return;
+  PRODUTOS=j.produtos;if(Array.isArray(j.categorias))CATS=j.categorias;
+  sacola=sacola.filter(i=>PRODUTOS.some(p=>p.id===i.id&&p.tams.includes(i.t))).map(i=>({...i,preco:PRODUTOS.find(p=>p.id===i.id).precos[i.t]}));salvar();conta();
+  if(etapa==='sacola'&&$('sacola').classList.contains('on'))desenhar();const p=atual();p?produto(p):home()}).catch(()=>{});
 }
 </script>
 </body>

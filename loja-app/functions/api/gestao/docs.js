@@ -1,4 +1,5 @@
-import { autorizado, negado, json, CATALOGO } from '../../_catalogo.js';
+import { autorizado, negado, json } from '../../_catalogo.js';
+import { migrarLoja, mapaSkus } from '../../_produtos.js';
 import { SEMENTE } from './_semente.js';
 
 // Banco de documentos do sistema de gestão (mesmo formato do sistema antigo).
@@ -18,11 +19,12 @@ export async function onRequestGet({ request, env }) {
   if (!autorizado(request, env)) return negado();
   await criar(env);
   await semear(env);
+  try { const { results: ps } = await env.DB.prepare("SELECT id, data FROM docs WHERE col = 'produtos'").all(); await migrarLoja(env, ps.map(r => ({ id: r.id, ...JSON.parse(r.data) }))); } catch {}
   const { results } = await env.DB.prepare('SELECT col, id, data FROM docs').all();
   const docs = {};
   for (const r of results) (docs[r.col] = docs[r.col] || []).push({ id: r.id, ...JSON.parse(r.data) });
   const ped = await env.DB.prepare('SELECT * FROM pedidos ORDER BY id DESC LIMIT 5000').all();
-  const skus = Object.fromEntries(Object.entries(CATALOGO).map(([k, v]) => [k, v.sku]));
+  const skus = await mapaSkus(env);
   return json({ docs, pedidos: ped.results.map(p => ({ ...p, itens: JSON.parse(p.itens || '[]') })), skus });
 }
 

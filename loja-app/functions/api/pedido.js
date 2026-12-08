@@ -1,4 +1,5 @@
-import { CATALOGO, ENTREGAS, PREVENDA_FIM, json } from '../_catalogo.js';
+import { ENTREGAS, PREVENDA_FIM, json } from '../_catalogo.js';
+import { vitrine } from '../_produtos.js';
 import { avisar, textoPedido } from '../_telegram.js';
 
 const txt = (v, max = 200) => String(v ?? '').trim().slice(0, max);
@@ -20,11 +21,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (p.entrega === 'envio' && (p.cep.replace(/\D/g, '').length !== 8 || !p.endereco)) return json({ erro: 'Para envio, informe CEP e endereço.' }, 400);
 
   const itens = [];
+  const cat = Object.fromEntries((await vitrine(env)).map(c => [c.id, c]));
   for (const i of Array.isArray(d.itens) ? d.itens.slice(0, 30) : []) {
-    const c = CATALOGO[i.id];
+    const c = cat[i.id];
     const q = Math.min(50, Math.max(1, parseInt(i.q, 10) || 0));
     if (!c || !c.tams.includes(i.t)) return json({ erro: 'Um produto da sacola não está mais disponível. Atualize a página.' }, 400);
-    itens.push({ id: i.id, nome: c.nome, t: i.t, q, preco: c.preco });
+    itens.push({ id: i.id, nome: c.nome, t: i.t, q, preco: c.precos[i.t], sku: c.skus[i.t] });
   }
   if (!itens.length) return json({ erro: 'Sua sacola está vazia.' }, 400);
   const subtotal = Math.round(itens.reduce((s, i) => s + i.preco * i.q, 0) * 100) / 100;
