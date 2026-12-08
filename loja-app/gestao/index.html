@@ -303,7 +303,7 @@ function vEstoque(){
   <div class="tools"><input type="text" id="fq" placeholder="Buscar por SKU ou produto" value="${esc(F.q)}" aria-label="Buscar">
     <select id="fcat" aria-label="Categoria"><option value="">Todas as categorias</option>${cats.map(c=>`<option value="${esc(c)}"${c===F.cat?' selected':''}>${esc(catNome(c))}</option>`).join('')}</select>
     <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="flow"${F.low?' checked':''}>Só o que precisa repor</label>
-    <button class="btn" data-a="csv-estoque">Copiar como planilha</button></div>
+    <button class="btn" data-a="csv-estoque">Baixar planilha</button></div>
   <div class="tw"><table><thead><tr><th>SKU</th><th>Produto</th><th>Tam.</th><th class="n">Em estoque (Mossoró)</th><th class="n">Mínimo</th><th>Situação</th></tr></thead><tbody id="tbEst">${linhasEstoque()}</tbody></table></div>
   <h2 style="margin:28px 0 12px">Movimentações recentes</h2>
   <div class="tw"><table><thead><tr><th>Data</th><th>Tipo</th><th>SKU</th><th class="n">Qtd.</th><th>De</th><th>Para</th><th>Observação</th><th>Registrado por</th><th></th></tr></thead><tbody>
@@ -313,7 +313,7 @@ function vendasFiltro(){const de=F.vde||hoje().slice(0,8)+'01',ate=F.vate||hoje(
 function vVendas(){
   const {de,ate,vs}=vendasFiltro(),ok=vs.filter(v=>!cheia(v)),tot=ok.reduce((a,v)=>a+recL(v),0),mesAtual=de===hoje().slice(0,8)+'01'&&ate===hoje();
   const pill=v=>cheia(v)?'<span class="pill out">Devolvida</span>':devsDe(v).length?'<span class="pill low">Devolução parcial</span>':'<span class="pill ok">Concluída</span>';
-  return`<div class="top"><h1>Vendas</h1><button class="btn" data-a="csv-vendas">Copiar como planilha</button>${W('<button class="btn pri" data-a="venda">Registrar venda</button>')}</div>${banner()}
+  return`<div class="top"><h1>Vendas</h1><button class="btn" data-a="csv-vendas">Baixar planilha</button>${W('<button class="btn pri" data-a="venda">Registrar venda</button>')}</div>${banner()}
   <div class="tools"><label style="flex-direction:row;align-items:center;gap:6px">De<input type="date" id="fvde" value="${esc(de)}"></label><label style="flex-direction:row;align-items:center;gap:6px">Até<input type="date" id="fvate" value="${esc(ate)}"></label>
     <select id="fvcanal" aria-label="Canal"><option value="">Todos os canais</option><option value="site"${F.vcanal==='site'?' selected':''}>Site</option><option value="fisica"${F.vcanal==='fisica'?' selected':''}>Venda física</option></select>
     ${mesAtual?'<span class="mute">Mostrando o mês atual</span>':'<button class="btn" data-a="mesatual">Voltar ao mês atual</button>'}</div>
@@ -339,7 +339,7 @@ function repData(){const fe=S.fech.find(x=>x.id===F.mes);return fe&&fe.dados?{t:
 function vRepart(){
   const {t,porV,porP,c,fe}=repData(),semPct=!c.pv;
   const bts=!S.canAdmin||S.offline?'':fe?'<button class="btn" data-a="reabrir">Reabrir mês</button>':'<button class="btn" data-a="cfg">Comissão e percentuais</button><button class="btn pri" data-a="fecharmes">Fechar mês</button>';
-  return`<div class="top"><h1>Repartição</h1><input type="month" id="fmes" value="${esc(F.mes)}" aria-label="Mês"><button class="btn" data-a="csv-rep">Copiar como planilha</button>${bts}</div>${banner()}
+  return`<div class="top"><h1>Repartição</h1><input type="month" id="fmes" value="${esc(F.mes)}" aria-label="Mês"><button class="btn" data-a="csv-rep">Baixar planilha</button>${bts}</div>${banner()}
   ${fe?`<div class="banner">Mês fechado em ${dia((fe.fechadoEm||'').slice(0,10))}${fe.por?' por '+esc(quem(fe.por)):''}. Os valores abaixo estão congelados e não mudam com novos lançamentos.</div>`:semPct?'<div class="banner">A comissão padrão dos vendedores ainda não foi definida pelo coletivo. Enquanto isso, as vendas aparecem sem comissão, a não ser para vendedores com comissão própria.</div>':''}
   <div class="grid g3">
     <div class="card yellow"><div class="lbl">Sobra para repartir<span>${fe?'Fechado':'Em aberto'}</span></div><div class="big">${brl(t.sobra)}</div><div class="rows">
@@ -391,7 +391,8 @@ function vPedidos(){
   const soma=a=>a.reduce((s,p)=>s+p.subtotal,0),q=FP.q.trim().toLowerCase();
   const vis=ps.filter(p=>(!FP.st||p.status===FP.st)&&(!q||[p.num,p.nome,p.ig,p.cupom,p.tel,p.cidade].join(' ').toLowerCase().includes(q)));
   const itens=p=>p.itens.map(i=>`${i.q}× ${i.nome}${i.t!=='UN'?' '+i.t:''}`).join(', ');
-  return`<div class="top"><h1>Pedidos do site</h1><button class="btn" data-a="atualizar">Atualizar</button><button class="btn" data-a="csv-ped">Copiar como planilha</button></div>${banner()}
+  return`<div class="top"><h1>Pedidos do site</h1><button class="btn" data-a="atualizar">Atualizar</button><button class="btn" data-a="csv-ped">Baixar planilha</button><button class="btn pri" data-a="backup">Baixar backup completo</button></div>${banner()}
+  ${(()=>{let u='';try{u=localStorage.getItem('np-ultimo-backup')||''}catch(_){}const dias=u?Math.floor((Date.parse(hoje())-Date.parse(u))/864e5):null;return dias===null||dias>=7?`<div class="banner">${u?'Último backup há '+dias+' dias.':'Nenhum backup baixado neste aparelho ainda.'} Clique em <b>Baixar backup completo</b> e guarde o arquivo no Drive ou OneDrive.</div>`:''})()}
   <div class="banner">Pedidos feitos em loja.nacaopirata.com. Quando o pagamento cair, mude para <b>Pago</b>: o pedido entra sozinho em Vendas, baixa o estoque e conta a comissão do vendedor. Na retirada ou no envio, mude para <b>Entregue</b>.</div>
   <div class="kpis"><div class="kpi"><small>Aguardando pagamento</small><div class="v">${ag.length}</div><small>${brl(soma(ag))} a receber</small></div>
     <div class="kpi"><small>Pagos</small><div class="v">${pg.length}</div><small>${brl(soma(pg))} recebido</small></div>
@@ -591,6 +592,9 @@ function dCfg(){const c=S.cfg;
     await db.doc('config/geral').set({pv,pp,taxa:num(val('ct')),atualizado:new Date().toISOString(),por:S.uid||null});toast('Percentuais salvos')});dlg.onclick=dlg.onchange=null}
 
 /* ---------- copiar como planilha ---------- */
+function baixar(nome,conteudo,tipo){const b=new Blob([conteudo],{type:tipo}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function planilha(nome,rows){const csv='\ufeff'+rows.map(r=>r.map(c=>{const v=String(c??'').replace(/\r?\n/g,' ');return /[;"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');baixar(nome+'-'+hoje()+'.csv',csv,'text/csv;charset=utf-8');toast('Planilha baixada. Abre no Excel ou Google Planilhas.')}
+function backupCompleto(){baixar('backup-nacao-pirata-'+hoje()+'.json',JSON.stringify({gerado:new Date().toISOString(),docs:DADOS.docs,pedidos:DADOS.pedidos},null,1),'application/json');try{localStorage.setItem('np-ultimo-backup',hoje())}catch(_){}toast('Backup baixado. Guarde no Drive ou OneDrive.');render()}
 async function copia(rows){const t=typeof rows==='string'?rows:rows.map(r=>r.map(c=>String(c??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
   try{await navigator.clipboard.writeText(t);toast('Copiado. Cole em qualquer planilha.')}catch(_){toast('O navegador bloqueou a cópia. Tente de novo.')}}
 function csvEstoque(){const st=calcStock();return[['SKU','Produto','Tamanho','Em estoque','Mínimo'],...vars().map(v=>[v.sku,v.prod.nome,v.tam,qPolos(st,v.sku)+qConsig(st,v.sku),v.min||0])]}
@@ -602,11 +606,12 @@ function csvRep(){const{t,porV,porP}=repData(),f=n=>n.toFixed(2).replace('.',','
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(a==='fechar')return dlg.close();
   if(a==='pview'){F.prodView=F.prodView==='grade'?'tabela':'grade';return render()}
-  if(a==='csv-estoque')return copia(csvEstoque());if(a==='csv-vendas')return copia(csvVendas());if(a==='csv-rep')return copia(csvRep());
+  if(a==='csv-estoque')return planilha('estoque',csvEstoque());if(a==='csv-vendas')return planilha('vendas',csvVendas());if(a==='csv-rep')return planilha('reparticao-'+F.mes,csvRep());
+  if(a==='backup')return backupCompleto();
   if(a==='link')return copia('https://loja.nacaopirata.com/?ref='+id);
   if(a==='sair'){try{sessionStorage.removeItem('np-senha')}catch(_){}return location.reload()}
   if(a==='atualizar')return puxar();
-  if(a==='restaurar'){b.disabled=true;return api('/api/gestao/docs',{method:'POST',body:JSON.stringify({op:'restaurar',col:'produtos'})}).then(puxar).then(()=>toast('Produtos restaurados'),e=>{b.disabled=false;toast(e.message)})}if(a==='csv-ped')return copia(csvPed());
+  if(a==='restaurar'){b.disabled=true;return api('/api/gestao/docs',{method:'POST',body:JSON.stringify({op:'restaurar',col:'produtos'})}).then(puxar).then(()=>toast('Produtos restaurados'),e=>{b.disabled=false;toast(e.message)})}if(a==='csv-ped')return planilha('pedidos-site',csvPed());
   if(a==='acerto')return dAcerto(id);
   if(a==='termo')return copia(termo(id));
   if(a==='prod'&&!S.canAdmin&&!id)return;
