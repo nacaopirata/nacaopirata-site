@@ -270,6 +270,7 @@ function vPainel(){
       ${tops.map(([k,o])=>`<div><span><span class="sku">${esc(k)}</span> · ${esc(o.n||'')}</span><b>${o.q} un · ${brl(o.r)}</b></div>`).join('')||'<div><span class="mute">Os itens mais vendidos aparecem aqui depois das primeiras vendas.</span></div>'}</div></div>
   </div>`}
 function vProdutos(){
+  if(F.arq&&!S.prods.some(p=>p.arquivado))F.arq=false;
   const st=calcStock(),ids=catIds(),show=F.pcat&&ids.includes(F.pcat)?[F.pcat]:ids;
   const card=p=>{const vs=p.variantes||[];
     const tot=vs.reduce((a,v)=>a+qPolos(st,v.sku)+qConsig(st,v.sku),0);const pr=vs.map(v=>Number(v.preco)||0).filter(x=>x>0);
@@ -285,6 +286,7 @@ function vProdutos(){
   return`<div class="top"><h1>Produtos</h1><button class="btn" data-a="pview">${F.prodView==='grade'?'Ver como tabela':'Ver como grade'}</button>${A('<button class="btn" data-a="cat">Nova categoria</button><button class="btn pri" data-a="prod" data-id="">Novo produto</button>')}</div>${banner()}
   <div class="tools"><input type="text" id="fpc" list="dlcat" placeholder="Buscar categoria (${ids.length})" value="${esc(F.pcat?catNome(F.pcat):'')}" aria-label="Categoria" autocomplete="off"><datalist id="dlcat">${ids.map(c=>`<option value="${esc(catNome(c))}">${S.prods.filter(p=>p.cat===c).length} produtos</option>`).join('')}</datalist>
     ${F.pcat?'<button class="btn" data-a="pcat" data-id="">Mostrar todas</button>':'<span class="mute">Mostrando todas as categorias</span>'}${S.prods.some(p=>p.arquivado)?`<button class="btn" data-a="varq" style="margin-left:auto">${F.arq?'Voltar aos ativos':'Ver arquivados ('+S.prods.filter(p=>p.arquivado).length+')'}</button>`:''}</div>
+  ${!F.arq&&!S.prods.some(p=>!p.arquivado)?A('<div class="banner">Nenhum produto ativo. <button class="btn sm" data-a="restaurar">Restaurar os 8 produtos da loja</button></div>'):''}
   ${ids.length?secs:'<div class="card empty">Crie a primeira categoria para começar o catálogo.</div>'}`}
 function linhasEstoque(){
   const st=calcStock(),q=F.q.trim().toLowerCase();
@@ -603,7 +605,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='csv-estoque')return copia(csvEstoque());if(a==='csv-vendas')return copia(csvVendas());if(a==='csv-rep')return copia(csvRep());
   if(a==='link')return copia('https://loja.nacaopirata.com/?ref='+id);
   if(a==='sair'){try{sessionStorage.removeItem('np-senha')}catch(_){}return location.reload()}
-  if(a==='atualizar')return puxar();if(a==='csv-ped')return copia(csvPed());
+  if(a==='atualizar')return puxar();
+  if(a==='restaurar'){b.disabled=true;return api('/api/gestao/docs',{method:'POST',body:JSON.stringify({op:'restaurar',col:'produtos'})}).then(puxar).then(()=>toast('Produtos restaurados'),e=>{b.disabled=false;toast(e.message)})}if(a==='csv-ped')return copia(csvPed());
   if(a==='acerto')return dAcerto(id);
   if(a==='termo')return copia(termo(id));
   if(a==='prod'&&!S.canAdmin&&!id)return;

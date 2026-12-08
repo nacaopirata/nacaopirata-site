@@ -33,6 +33,12 @@ export async function onRequestPost({ request, env }) {
   if (!COLS.includes(d.col)) return json({ erro: 'Coleção inválida.' }, 400);
   await criar(env);
   const id = String(d.id || '').slice(0, 80) || crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+  if (d.op === 'restaurar') {
+    const st = env.DB.prepare('INSERT OR IGNORE INTO docs (col, id, data, atualizado) VALUES (?, ?, ?, ?)'), agora = new Date().toISOString();
+    await env.DB.batch([...SEMENTE.categorias.map(x => st.bind('categorias', x.id, JSON.stringify(x.data), agora)),
+      ...SEMENTE.produtos.filter(x => !x.data.arquivado).map(x => st.bind('produtos', x.id, JSON.stringify(x.data), agora))]);
+    return json({ ok: true });
+  }
   if (d.op === 'delete') {
     await env.DB.prepare('DELETE FROM docs WHERE col = ? AND id = ?').bind(d.col, id).run();
     return json({ ok: true, id });
