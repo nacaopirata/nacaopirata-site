@@ -1,5 +1,9 @@
 # Nação Pirata — site
 
+> **Tela de espera ativa.** Enquanto os materiais não são aprovados, `index.html` e `links.html`
+> mostram a tela "navegando pelos mares" (todas as páginas caem nela). O site completo está
+> guardado na branch `site-completo`. Para voltar: copiar `index.html` e `links.html` dessa branch para a `main`.
+
 Site estático (HTML, imagens e vídeos), publicado pelo Netlify a partir deste repositório.
 Toda alteração enviada para a branch `main` vai ao ar sozinha em cerca de 1 minuto.
 
