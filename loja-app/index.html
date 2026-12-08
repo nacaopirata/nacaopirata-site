@@ -252,11 +252,10 @@ function produto(p){
       <div>
         ${ficha(p)}
         <details><summary>Entrega e trocas</summary><ul>
-          <li>Retirada sem frete em João Pessoa (Miçanga, 08/01) ou Olinda (Enquanto Isso na Sala da Justiça, 22/01).</li>
-          <li>A retirada é combinada na DM depois do pedido: por carro de app antes do show (corrida por sua conta) ou no dia do evento, na banca da Nação quando houver.</li>
-          <li>Envio pelos Correios a partir de Mossoró, em janeiro. O frete é pago por você e combinado na DM antes do pagamento.</li>
-          <li>Desistência em até 7 dias após receber.</li>
-          <li>Troca de tamanho em até 30 dias, sem uso.</li></ul></details>
+          <li>Retirada sem frete em João Pessoa (Miçanga, 08/01) ou Olinda (Enquanto Isso na Sala da Justiça, 22/01), combinada com você na DM depois do pedido.</li>
+          <li>Envio para todo o Brasil em janeiro, pela melhor opção de transporte. O frete é pago por você e combinado na DM antes do pagamento.</li>
+          <li>Compras online podem ser canceladas em até 7 dias após o recebimento, como prevê o Código de Defesa do Consumidor.</li>
+          <li>Produto com defeito? Fale com a Nação na DM.</li></ul></details>
       </div>
     </div>
   </div>
@@ -286,7 +285,7 @@ function desenhar(){
         <div class="dupla"><input name="cidade" autocomplete="address-level2" placeholder="Cidade" aria-label="Cidade"><input name="uf" maxlength="2" placeholder="UF" aria-label="UF"></div>
       </fieldset>
       <fieldset><legend>Entrega</legend>
-        ${Object.entries(ENTREGA).map(([k,v],n)=>`<label class="op"><input type="radio" name="ent" value="${k}" ${n?'':'checked'}><span>${v}<small>${k==='envio'?'Frete pago por você, combinado na DM antes de pagar':'Sem frete. Combinada na DM: por carro de app antes do show ou no dia do evento'}</small></span></label>`).join('')}
+        ${Object.entries(ENTREGA).map(([k,v],n)=>`<label class="op"><input type="radio" name="ent" value="${k}" ${n?'':'checked'}><span>${v}<small>${k==='envio'?'Frete pago por você, combinado na DM antes de pagar':'Sem frete. A retirada é combinada com você na DM'}</small></span></label>`).join('')}
         <div id="envio" class="oculto" style="display:grid;gap:10px"><input name="cep" inputmode="numeric" maxlength="9" placeholder="CEP" aria-label="CEP"><textarea name="end" rows="2" placeholder="Endereço completo" aria-label="Endereço"></textarea><textarea name="obs" rows="2" placeholder="Observações (opcional)" aria-label="Observações"></textarea></div>
       </fieldset>
       <fieldset><legend>Pagamento</legend>
@@ -306,8 +305,8 @@ function desenhar(){
       ${p.ent==='envio'?`<div class="caixa"><b>1. Combine o frete</b><span>Chame a Nação na DM com o número ${p.num} para combinar o envio. Mande seu CEP e a Nação te passa o valor do frete.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Abrir DM</a></div>
       <div class="caixa"><b>2. Pague o total</b><span>${p.pag==='pix'?'Depois de aceitar o frete, a Nação te manda na DM o valor total e a chave Pix.':'Depois de aceitar o frete, a Nação te manda na DM o link de pagamento com o valor total.'} Não pague antes disso: o frete é pago por você e o pedido só segue com ele combinado.</span></div>`
       :p.pag==='pix'?`<div class="caixa"><b>1. Pague no Pix</b><code>${PIX}</code><button class="btn ghost" type="button" id="copiar">Copiar chave</button><small>Valor exato: ${brl(p.total)}</small></div>
-      <div class="caixa"><b>2. Mande o comprovante</b><span>Na DM da Nação, com o número ${p.num}.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Abrir DM</a></div><div class="caixa"><b>3. Combine a retirada</b><span>Na DM, a gente combina com você: carro de app antes do show (corrida por sua conta) ou entrega no dia do evento.</span></div>`
-      :`<div class="caixa"><b>Pagamento no cartão</b><span>Chame a Nação na DM com o número ${p.num} para receber o link.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Abrir DM</a></div><div class="caixa"><b>Combine a retirada</b><span>Na DM, a gente combina com você: carro de app antes do show (corrida por sua conta) ou entrega no dia do evento.</span></div>`}</div>`;
+      <div class="caixa"><b>2. Mande o comprovante</b><span>Na DM da Nação, com o número ${p.num}.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Abrir DM</a></div><div class="caixa"><b>3. Combine a retirada</b><span>A Nação combina com você na DM como e onde retirar.</span></div>`
+      :`<div class="caixa"><b>Pagamento no cartão</b><span>Chame a Nação na DM com o número ${p.num} para receber o link.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Abrir DM</a></div><div class="caixa"><b>Combine a retirada</b><span>A Nação combina com você na DM como e onde retirar.</span></div>`}</div>`;
     r.innerHTML=`<button class="btn ghost" type="button" id="fechar2">Voltar à loja</button>`;
   }
 }
