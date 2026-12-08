@@ -54,3 +54,6 @@ O SKU de cada produto do site vem do campo `sku` do `_catalogo.js` + tamanho. /a
 - Preço de produto fica em dois lugares: PRODUTOS (index.html) e CATALOGO (functions/_catalogo.js). O servidor usa o do CATALOGO.
 - Senha errada espera 1 s. Painel antigo /admin removido (redireciona para /gestao).
 - og.jpg é a imagem de prévia do link.
+
+## Aviso no Telegram
+Segredo `TG_TOKEN` (token do bot do BotFather). O chat é descoberto sozinho depois do /start no bot e fica em docs config/telegram. Botão "Testar aviso do Telegram" em Pedidos do site.

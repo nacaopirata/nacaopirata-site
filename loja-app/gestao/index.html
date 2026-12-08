@@ -391,7 +391,7 @@ function vPedidos(){
   const soma=a=>a.reduce((s,p)=>s+p.subtotal,0),q=FP.q.trim().toLowerCase();
   const vis=ps.filter(p=>(!FP.st||p.status===FP.st)&&(!q||[p.num,p.nome,p.ig,p.cupom,p.tel,p.cidade].join(' ').toLowerCase().includes(q)));
   const itens=p=>p.itens.map(i=>`${i.q}× ${i.nome}${i.t!=='UN'?' '+i.t:''}`).join(', ');
-  return`<div class="top"><h1>Pedidos do site</h1><button class="btn" data-a="atualizar">Atualizar</button><button class="btn" data-a="csv-ped">Baixar planilha</button><button class="btn pri" data-a="backup">Baixar backup completo</button></div>${banner()}
+  return`<div class="top"><h1>Pedidos do site</h1><button class="btn" data-a="atualizar">Atualizar</button><button class="btn" data-a="csv-ped">Baixar planilha</button><button class="btn" data-a="tgteste">Testar aviso do Telegram</button><button class="btn pri" data-a="backup">Baixar backup completo</button></div>${banner()}
   ${(()=>{let u='';try{u=localStorage.getItem('np-ultimo-backup')||''}catch(_){}const dias=u?Math.floor((Date.parse(hoje())-Date.parse(u))/864e5):null;return dias===null||dias>=7?`<div class="banner">${u?'Último backup há '+dias+' dias.':'Nenhum backup baixado neste aparelho ainda.'} Clique em <b>Baixar backup completo</b> e guarde o arquivo no Drive ou OneDrive.</div>`:''})()}
   <div class="banner">Pedidos feitos em loja.nacaopirata.com. Quando o pagamento cair, mude para <b>Pago</b>: o pedido entra sozinho em Vendas, baixa o estoque e conta a comissão do vendedor. Na retirada ou no envio, mude para <b>Entregue</b>.</div>
   <div class="kpis"><div class="kpi"><small>Aguardando pagamento</small><div class="v">${ag.length}</div><small>${brl(soma(ag))} a receber</small></div>
@@ -608,6 +608,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='pview'){F.prodView=F.prodView==='grade'?'tabela':'grade';return render()}
   if(a==='csv-estoque')return planilha('estoque',csvEstoque());if(a==='csv-vendas')return planilha('vendas',csvVendas());if(a==='csv-rep')return planilha('reparticao-'+F.mes,csvRep());
   if(a==='backup')return backupCompleto();
+  if(a==='tgteste'){b.disabled=true;return api('/api/admin/telegram',{method:'POST'}).then(()=>toast('Mensagem de teste enviada. Confira o Telegram.'),e=>toast(e.message)).finally(()=>b.disabled=false)}
   if(a==='link')return copia('https://loja.nacaopirata.com/?ref='+id);
   if(a==='sair'){try{sessionStorage.removeItem('np-senha')}catch(_){}return location.reload()}
   if(a==='atualizar')return puxar();

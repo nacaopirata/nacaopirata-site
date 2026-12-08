@@ -1,8 +1,9 @@
 import { CATALOGO, ENTREGAS, PREVENDA_FIM, json } from '../_catalogo.js';
+import { avisar, textoPedido } from '../_telegram.js';
 
 const txt = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   let d;
   try { d = await request.json(); } catch { return json({ erro: 'Pedido inválido.' }, 400); }
   if (Date.now() > PREVENDA_FIM) return json({ erro: 'A pré-venda foi encerrada.' }, 403);
@@ -35,5 +36,6 @@ export async function onRequestPost({ request, env }) {
   ).bind(criado, p.nome, p.tel, p.ig, p.cidade, p.uf, p.entrega, p.cep, p.endereco, p.obs, p.pagamento, p.cupom, JSON.stringify(itens), subtotal).first();
   const num = 'NP-' + String(r.id).padStart(4, '0');
   await env.DB.prepare('UPDATE pedidos SET num = ? WHERE id = ?').bind(num, r.id).run();
+  if (env.TG_TOKEN) waitUntil(avisar(env, textoPedido(num, p, itens, subtotal)).catch(() => {}));
   return json({ num, subtotal, itens });
 }
