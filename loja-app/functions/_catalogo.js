@@ -9,6 +9,8 @@ export const CATALOGO = {
   'cam-pe': { nome: 'Camiseta Máscara Pernambuco', preco: 99.9, tams: ['P', 'M', 'G', 'GG'], forn: 'Ras', sku: 'CAM-MPE' },
   'cam-reg': { nome: 'Camiseta Máscara Reggae', preco: 99.9, tams: ['P', 'M', 'G', 'GG'], forn: 'Ras', sku: 'CAM-MRG' },
 };
+// Fim da pré-venda: 13/12 às 23:59 (Brasília). Mantenha igual ao FIM do index.html.
+export const PREVENDA_FIM = Date.parse('2026-12-14T02:59:59Z');
 export const ENTREGAS = ['jp', 'ol', 'envio'];
 export const STATUS = ['aguardando', 'pago', 'entregue', 'cancelado'];
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -20,3 +22,6 @@ export function autorizado(request, env) {
   for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return r === 0;
 }
+
+// Resposta de senha errada com espera, para dificultar tentativas em série.
+export const negado = async () => { await new Promise(r => setTimeout(r, 1000)); return json({ erro: 'Senha incorreta.' }, 401); };

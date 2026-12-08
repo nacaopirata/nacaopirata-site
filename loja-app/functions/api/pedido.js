@@ -1,10 +1,11 @@
-import { CATALOGO, ENTREGAS, json } from '../_catalogo.js';
+import { CATALOGO, ENTREGAS, PREVENDA_FIM, json } from '../_catalogo.js';
 
 const txt = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 
 export async function onRequestPost({ request, env }) {
   let d;
   try { d = await request.json(); } catch { return json({ erro: 'Pedido inválido.' }, 400); }
+  if (Date.now() > PREVENDA_FIM) return json({ erro: 'A pré-venda foi encerrada.' }, 403);
   if (d.site) return json({ erro: 'Pedido inválido.' }, 400); // campo-isca contra robôs
 
   const p = {
@@ -13,6 +14,7 @@ export async function onRequestPost({ request, env }) {
     pagamento: d.pag === 'cartao' ? 'cartao' : 'pix', cupom: txt(d.cupom, 40).toUpperCase(),
   };
   if (!p.nome || !p.tel || !p.ig || !p.cidade || !p.uf) return json({ erro: 'Preencha nome, WhatsApp, Instagram, cidade e UF.' }, 400);
+  if (p.tel.replace(/\D/g, '').length < 10) return json({ erro: 'Informe o WhatsApp com DDD.' }, 400);
   if (!ENTREGAS.includes(p.entrega)) return json({ erro: 'Escolha como quer receber.' }, 400);
   if (p.entrega === 'envio' && (p.cep.replace(/\D/g, '').length !== 8 || !p.endereco)) return json({ erro: 'Para envio, informe CEP e endereço.' }, 400);
 

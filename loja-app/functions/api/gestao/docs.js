@@ -1,4 +1,4 @@
-import { autorizado, json, CATALOGO } from '../../_catalogo.js';
+import { autorizado, negado, json, CATALOGO } from '../../_catalogo.js';
 import { SEMENTE } from './_semente.js';
 
 // Banco de documentos do sistema de gestão (mesmo formato do sistema antigo).
@@ -15,7 +15,7 @@ async function semear(env) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!autorizado(request, env)) return json({ erro: 'Senha incorreta.' }, 401);
+  if (!autorizado(request, env)) return negado();
   await criar(env);
   await semear(env);
   const { results } = await env.DB.prepare('SELECT col, id, data FROM docs').all();
@@ -27,7 +27,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!autorizado(request, env)) return json({ erro: 'Senha incorreta.' }, 401);
+  if (!autorizado(request, env)) return negado();
   let d;
   try { d = await request.json(); } catch { return json({ erro: 'Pedido inválido.' }, 400); }
   if (!COLS.includes(d.col)) return json({ erro: 'Coleção inválida.' }, 400);

@@ -1,7 +1,7 @@
-import { autorizado, json, STATUS } from '../../_catalogo.js';
+import { autorizado, negado, json, STATUS } from '../../_catalogo.js';
 
 export async function onRequestPost({ request, env }) {
-  if (!autorizado(request, env)) return json({ erro: 'Senha incorreta.' }, 401);
+  if (!autorizado(request, env)) return negado();
   let d;
   try { d = await request.json(); } catch { return json({ erro: 'Pedido inválido.' }, 400); }
   if (!STATUS.includes(d.status)) return json({ erro: 'Status inválido.' }, 400);

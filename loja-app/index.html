@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loja Nação Pirata</title>
+<meta name="description" content="Lenços e camisetas da Nação Pirata. Pré-venda até 13/12, com retirada nos shows de João Pessoa e Olinda ou envio.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Loja Nação Pirata · Pré-venda">
+<meta property="og:description" content="Lenços e camisetas. Pré-venda até 13/12, retirada nos shows de João Pessoa (08/01) e Olinda (22/01) ou envio.">
+<meta property="og:image" content="https://loja.nacaopirata.com/og.jpg">
+<meta property="og:url" content="https://loja.nacaopirata.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0b">
 <meta name="claude:search" content="Loja online da Nação Pirata em pré-venda, com lenços e camisetas. Vitrine minimalista em fundo preto com grade de produtos, página de cada produto com galeria e tamanho, sacola e um pedido curto que termina com a chave Pix e o botão para a DM. Visual escuro do site da Nação, com letreiro de cartaz, texto em fonte mono e detalhes vermelhos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -177,6 +185,8 @@ legend{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--
 {
 const IG='https://ig.me/m/nacaopirata';
 const PIX='nacaopiratabs@gmail.com';
+// Fim da pré-venda: 13/12 às 23:59 (horário de Brasília). Mantenha igual ao PREVENDA_FIM de functions/_catalogo.js.
+const FIM=Date.parse('2026-12-14T02:59:59Z');const ABERTA=()=>Date.now()<FIM;
 const PREVIA=location.protocol==='file:'||!/nacaopirata\.com$|\.pages\.dev$|^localhost$|^127\./.test(location.hostname);
 const PRODUTOS=[
   {id:'len-nap',cat:'LEN',nome:'Lenço Nação Pirata',preco:79.9,tams:['UN'],fotos:['len-nap-1']},
@@ -194,7 +204,7 @@ const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 let filtro='todos',sacola=[],tam={},qtd=1,foto=0,etapa='sacola',pedido=null;
-try{sacola=JSON.parse(localStorage.getItem('np-sacola3')||'[]')}catch(e){}
+try{sacola=JSON.parse(localStorage.getItem('np-sacola3')||'[]').filter(i=>PRODUTOS.some(p=>p.id===i.id&&p.tams.includes(i.t)))}catch(e){sacola=[]}
 const salvar=()=>{try{localStorage.setItem('np-sacola3',JSON.stringify(sacola))}catch(e){}};
 const ref=(()=>{let r=(new URLSearchParams(location.search).get('ref')||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,20);
   try{if(r)localStorage.setItem('np-ref',r);else r=localStorage.getItem('np-ref')||''}catch(e){}return r})();
@@ -209,7 +219,7 @@ const card=p=>`<a class="card" href="#produto-${p.id}"><div class="tile"><span c
 function home(){
   const lista=PRODUTOS.filter(p=>filtro==='todos'||p.cat===filtro);
   const f=[['todos','Todos',PRODUTOS.length],['LEN','Lenços',PRODUTOS.filter(p=>p.cat==='LEN').length],['CAM','Camisetas',PRODUTOS.filter(p=>p.cat==='CAM').length]];
-  $('app').innerHTML=`<div class="wrap"><h1 class="sr">Loja Nação Pirata</h1><div class="barra" role="group" aria-label="Filtrar">${f.map(([k,n,c])=>`<button class="pill" type="button" data-f="${k}" aria-pressed="${filtro===k}">${n} (${c})</button>`).join('')}<span class="sp"></span><span class="alerta">Pré-venda até 13/12</span></div>
+  $('app').innerHTML=`<div class="wrap"><h1 class="sr">Loja Nação Pirata</h1><div class="barra" role="group" aria-label="Filtrar">${f.map(([k,n,c])=>`<button class="pill" type="button" data-f="${k}" aria-pressed="${filtro===k}">${n} (${c})</button>`).join('')}<span class="sp"></span>${ABERTA()?'<span class="alerta">Pré-venda até 13/12</span>':'<span class="alerta" style="animation:none">Pré-venda encerrada</span>'}</div>
     <div class="grade">${lista.map(card).join('')}</div></div>`;
 }
 
@@ -226,7 +236,7 @@ function produto(p){
       <div class="nota">Pré-venda · retirada em 08/01 ou 22/01, ou envio em janeiro</div>
       ${p.tams.length>1?`<div><div class="rot">Tamanho${t?': '+t:''}</div><div class="tams">${p.tams.map(x=>`<button type="button" data-t="${x}" aria-pressed="${x===t}">${x}</button>`).join('')}</div></div>`:''}
       <div class="lin"><div class="qtd"><button type="button" id="menos" aria-label="Menos">−</button><span>${qtd}</span><button type="button" id="mais" aria-label="Mais">+</button></div>
-        <button class="btn" type="button" id="comprar" ${t?'':'disabled'}>${t?'Comprar':'Escolha o tamanho'}</button></div>
+        <button class="btn" type="button" id="comprar" ${t&&ABERTA()?'':'disabled'}>${!ABERTA()?'Pré-venda encerrada':t?'Comprar':'Escolha o tamanho'}</button></div>
       <div>
         <details open><summary>Descrição</summary><p>${DESC[p.cat]}</p></details>
         <details><summary>Entrega e trocas</summary><p>Retirada no show com o número do pedido. Envio pelos Correios a partir de Mossoró, com frete combinado na DM da Nação. Desistência em até 7 dias após receber; troca de tamanho em até 30 dias, sem uso.</p></details>
@@ -248,7 +258,7 @@ function desenhar(){
   if(etapa==='sacola'){
     $('sTit').textContent='Sacola';
     c.innerHTML=sacola.length?sacola.map((i,n)=>{const p=PRODUTOS.find(x=>x.id===i.id);return `<div class="item"><div class="tile">${arte(p)}</div><div><b>${esc(i.nome)}</b><small>${i.t==='UN'?'Tamanho único':'Tamanho '+esc(i.t)} · ${brl(i.preco)}</small></div><div class="qtd"><button type="button" data-m="${n}" aria-label="Menos">−</button><span>${i.q}</span><button type="button" data-p="${n}" aria-label="Mais">+</button></div></div>`}).join(''):'<p class="vazio">Sua sacola está vazia.</p>';
-    r.innerHTML=`<div class="linha total"><span>Subtotal</span><span>${brl(subtotal())}</span></div><button class="btn" type="button" id="irDados" ${sacola.length?'':'disabled'}>Finalizar pedido</button>`;
+    r.innerHTML=`<div class="linha total"><span>Subtotal</span><span>${brl(subtotal())}</span></div><button class="btn" type="button" id="irDados" ${sacola.length&&ABERTA()?'':'disabled'}>${ABERTA()?'Finalizar pedido':'Pré-venda encerrada'}</button>`;
   }else if(etapa==='dados'){
     $('sTit').textContent='Pedido';
     c.innerHTML=`<form id="form" novalidate>
@@ -268,6 +278,7 @@ function desenhar(){
         <input name="cupom" value="${esc(ref)}" placeholder="Cupom do vendedor (opcional)" aria-label="Cupom do vendedor">
       </fieldset>
       <label class="ok"><input type="checkbox" name="aceite"><span>Entendi que é pré-venda e o pedido vale após o pagamento.</span></label>
+      <small style="color:var(--mute,#8a857c);font-size:11px">Seus dados são usados só para este pedido e o contato sobre ele.</small>
       <input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <p class="erro" id="erro" role="alert"></p></form>`;
     r.innerHTML=`<div class="linha total"><span>Produtos</span><span>${brl(subtotal())}</span></div><small class="res" id="frt"></small><div style="display:grid;grid-template-columns:auto 1fr;gap:10px"><button class="btn ghost" style="width:auto" type="button" id="voltarS">Voltar</button><button class="btn" type="button" id="enviar">Fazer pedido</button></div>`;
@@ -292,6 +303,8 @@ function enviar(){
   const f=$('form'),e=$('erro'),d=Object.fromEntries(new FormData(f));
   const falta=['nome','tel','ig','cidade','uf'].find(k=>!String(d[k]||'').trim());
   if(falta){e.textContent='Preencha nome, WhatsApp, Instagram, cidade e UF.';f[falta].focus();return}
+  if(!ABERTA()){e.textContent='A pré-venda foi encerrada.';return}
+  if(String(d.tel).replace(/\D/g,'').length<10){e.textContent='Informe o WhatsApp com DDD.';f.tel.focus();return}
   if(d.ent==='envio'&&(String(d.cep||'').replace(/\D/g,'').length!==8||!String(d.end||'').trim())){e.textContent='Para envio, informe CEP e endereço.';return}
   if(!f.aceite.checked){e.textContent='Confirme que entendeu a pré-venda.';return}
   const bt=$('enviar');bt.disabled=true;bt.textContent='Enviando…';e.textContent='';
