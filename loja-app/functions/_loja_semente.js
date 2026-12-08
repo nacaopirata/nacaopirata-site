@@ -102,8 +102,8 @@ export const LOJA_SEMENTE = {
   "usar": "",
   "cuid": "Lavar de preferência do lado avesso\nNão usar alvejantes\nEvitar deixar de molho\nNão passar o ferro direto sobre a estampa\nSecar à sombra",
   "fotos": [
-   "/fotos/cam-reg-2.webp",
-   "/fotos/cam-reg-1.webp"
+   "/fotos/cam-reg-v2-2.webp",
+   "/fotos/cam-reg-v2-1.webp"
   ]
  }
 };
