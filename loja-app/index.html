@@ -199,7 +199,7 @@ const PRODUTOS=[
   {id:'cam-reg',cat:'CAM',nome:'Camiseta Máscara Reggae',preco:99.9,tams:['P','M','G','GG'],fotos:['cam-reg-2','cam-reg-1']}
 ];
 const DESC={LEN:'Lenço quadrado de 70 × 70 cm. Vai no pescoço, na cabeça, no pulso ou erguido no show.',CAM:'Camiseta com estampa da Nação Pirata. Modelagem unissex.'};
-const ENTREGA={jp:'Retirar no show de João Pessoa · 08/01',ol:'Retirar no show de Olinda · 22/01',envio:'Receber em casa'};
+const ENTREGA={jp:'Retirar em João Pessoa · show de 08/01',ol:'Retirar em Olinda · show de 22/01',envio:'Receber em casa'};
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -239,7 +239,7 @@ function produto(p){
         <button class="btn" type="button" id="comprar" ${t&&ABERTA()?'':'disabled'}>${!ABERTA()?'Pré-venda encerrada':t?'Comprar':'Escolha o tamanho'}</button></div>
       <div>
         <details open><summary>Descrição</summary><p>${DESC[p.cat]}</p></details>
-        <details><summary>Entrega e trocas</summary><p>Retirada no show com o número do pedido. Envio pelos Correios a partir de Mossoró, com frete combinado na DM da Nação. Desistência em até 7 dias após receber; troca de tamanho em até 30 dias, sem uso.</p></details>
+        <details><summary>Entrega e trocas</summary><p>Retirada em João Pessoa ou Olinda, combinada na DM depois do pedido: por carro de app antes do show (corrida por sua conta) ou no dia do evento, na banca da Nação quando houver. Envio pelos Correios a partir de Mossoró, com frete combinado na DM da Nação. Desistência em até 7 dias após receber; troca de tamanho em até 30 dias, sem uso.</p></details>
       </div>
     </div>
   </div>
@@ -269,7 +269,7 @@ function desenhar(){
         <div class="dupla"><input name="cidade" autocomplete="address-level2" placeholder="Cidade" aria-label="Cidade"><input name="uf" maxlength="2" placeholder="UF" aria-label="UF"></div>
       </fieldset>
       <fieldset><legend>Entrega</legend>
-        ${Object.entries(ENTREGA).map(([k,v],n)=>`<label class="op"><input type="radio" name="ent" value="${k}" ${n?'':'checked'}><span>${v}<small>${k==='envio'?'Frete pago por você, combinado na DM antes de pagar':'Sem frete'}</small></span></label>`).join('')}
+        ${Object.entries(ENTREGA).map(([k,v],n)=>`<label class="op"><input type="radio" name="ent" value="${k}" ${n?'':'checked'}><span>${v}<small>${k==='envio'?'Frete pago por você, combinado na DM antes de pagar':'Sem frete. Combinada na DM: por carro de app antes do show ou no dia do evento'}</small></span></label>`).join('')}
         <div id="envio" class="oculto" style="display:grid;gap:10px"><input name="cep" inputmode="numeric" maxlength="9" placeholder="CEP" aria-label="CEP"><textarea name="end" rows="2" placeholder="Endereço completo" aria-label="Endereço"></textarea><textarea name="obs" rows="2" placeholder="Observações (opcional)" aria-label="Observações"></textarea></div>
       </fieldset>
       <fieldset><legend>Pagamento</legend>
@@ -289,15 +289,15 @@ function desenhar(){
       ${p.ent==='envio'?`<div class="caixa"><b>1. Combine o frete</b><span>Chame a Nação na DM com o número ${p.num} para combinar o envio. Mande seu CEP e a Nação te passa o valor do frete.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Abrir DM</a></div>
       <div class="caixa"><b>2. Pague o total</b><span>${p.pag==='pix'?'Depois de aceitar o frete, a Nação te manda na DM o valor total e a chave Pix.':'Depois de aceitar o frete, a Nação te manda na DM o link de pagamento com o valor total.'} Não pague antes disso: o frete é pago por você e o pedido só segue com ele combinado.</span></div>`
       :p.pag==='pix'?`<div class="caixa"><b>1. Pague no Pix</b><code>${PIX}</code><button class="btn ghost" type="button" id="copiar">Copiar chave</button><small>Valor exato: ${brl(p.total)}</small></div>
-      <div class="caixa"><b>2. Mande o comprovante</b><span>Na DM da Nação, com o número ${p.num}.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Abrir DM</a></div>`
-      :`<div class="caixa"><b>Pagamento no cartão</b><span>Chame a Nação na DM com o número ${p.num} para receber o link.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Abrir DM</a></div>`}</div>`;
+      <div class="caixa"><b>2. Mande o comprovante</b><span>Na DM da Nação, com o número ${p.num}.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Abrir DM</a></div><div class="caixa"><b>3. Combine a retirada</b><span>Na DM, a gente combina com você: carro de app antes do show (corrida por sua conta) ou entrega no dia do evento.</span></div>`
+      :`<div class="caixa"><b>Pagamento no cartão</b><span>Chame a Nação na DM com o número ${p.num} para receber o link.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Abrir DM</a></div><div class="caixa"><b>Combine a retirada</b><span>Na DM, a gente combina com você: carro de app antes do show (corrida por sua conta) ou entrega no dia do evento.</span></div>`}</div>`;
     r.innerHTML=`<button class="btn ghost" type="button" id="fechar2">Voltar à loja</button>`;
   }
 }
 function totais(){
   const f=$('form');if(!f)return;const env=f.ent.value==='envio';
   $('envio').classList.toggle('oculto',!env);
-  $('frt').textContent=env?'+ frete pago por você. Você só paga depois de combinar o frete na DM':'Retirada no show, sem frete';
+  $('frt').textContent=env?'+ frete pago por você. Você só paga depois de combinar o frete na DM':'Retirada combinada na DM, sem frete';
 }
 function enviar(){
   const f=$('form'),e=$('erro'),d=Object.fromEntries(new FormData(f));
