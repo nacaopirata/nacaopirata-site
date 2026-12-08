@@ -32,3 +32,8 @@ No /admin, seção Vendedores: cadastre nome, código, WhatsApp, chave Pix e % (
 O link do vendedor é `https://loja.nacaopirata.com/?ref=CODIGO`. O código fica salvo no navegador do comprador e vai no pedido como cupom.
 A comissão é calculada sobre os produtos (sem frete) dos pedidos pagos ou entregues. "Marcar como pago" registra que a comissão até aquele momento foi paga.
 A tabela `vendedores` é criada sozinha no primeiro acesso.
+
+## Estoque
+No /admin, seção Estoque. Lance entradas (peças que chegaram) e saídas (venda no show, brinde, defeito).
+Na mão = entradas − saídas − pedidos entregues. Livre = na mão − pagos a entregar − aguardando. Livre negativo = falta produzir.
+A tabela `estoque_mov` é criada sozinha no primeiro acesso.

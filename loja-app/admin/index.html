@@ -61,9 +61,19 @@ td.inativo{opacity:.45}
     <div class="barra"><h1>Pedidos</h1><span class="sp"></span><button type="button" id="atualizar">Atualizar</button><button type="button" id="copiar">Copiar planilha</button><button type="button" id="sair">Sair</button></div>
     <div class="kpis" id="kpis"></div>
 
-    <h2>Para produzir</h2>
-    <p style="color:var(--mute);margin:-4px 0 12px">Peças por produto e tamanho. "Pagas" conta só os pedidos com pagamento confirmado.</p>
+    <h2>Estoque</h2>
+    <p style="color:var(--mute);margin:-4px 0 12px">"Na mão" = entradas − saídas − pedidos entregues. "Livre" = na mão − pedidos pagos a entregar − aguardando pagamento. Livre negativo é o que falta produzir.</p>
     <div class="scroll"><table class="prod" id="prod"></table></div>
+    <h2 style="font-size:20px">Lançar entrada ou saída</h2>
+    <form class="form-v" id="formE">
+      <select id="eTipo" aria-label="Tipo"><option value="1">Entrada (chegou peça)</option><option value="-1">Saída (venda no show, brinde, defeito)</option></select>
+      <select id="eProd" aria-label="Produto"></select>
+      <select id="eTam" aria-label="Tamanho"></select>
+      <input id="eQtd" type="number" min="1" step="1" value="1" aria-label="Quantidade" title="Quantidade">
+      <input id="eObs" placeholder="Observação (ex.: fornecedor, show JP)" aria-label="Observação" maxlength="120">
+      <button class="red" type="submit">Lançar</button>
+    </form>
+    <details><summary style="cursor:pointer;color:var(--mute);margin-bottom:10px">Histórico de lançamentos</summary><div class="scroll"><table class="stack" id="movs"></table></div></details>
 
     <h2>Vendedores</h2>
     <p style="color:var(--mute);margin:-4px 0 12px">A comissão conta só pedidos pagos ou entregues que usaram o código do vendedor. A base é o valor dos produtos, sem frete.</p>
@@ -94,7 +104,7 @@ const ST={aguardando:'Aguardando',pago:'Pago',entregue:'Entregue',cancelado:'Can
 const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-let senha='',pedidos=[],vendedores=[];
+let senha='',pedidos=[],vendedores=[],catalogo={},movs=[];
 try{senha=sessionStorage.getItem('np-senha')||''}catch(e){}
 
 async function api(url,opt={}){
@@ -104,7 +114,7 @@ async function api(url,opt={}){
   return j;
 }
 async function carregar(){
-  try{const [j,v]=await Promise.all([api('/api/admin/pedidos'),api('/api/admin/vendedores')]);pedidos=j.pedidos;vendedores=v.vendedores;$('login').classList.add('oculto');$('painel').classList.remove('oculto');desenhar()}
+  try{const [j,v,e]=await Promise.all([api('/api/admin/pedidos'),api('/api/admin/vendedores'),api('/api/admin/estoque')]);pedidos=j.pedidos;vendedores=v.vendedores;catalogo=e.catalogo;movs=e.movimentos;preencherProd();$('login').classList.add('oculto');$('painel').classList.remove('oculto');desenhar()}
   catch(e){if(e.status===401){$('painel').classList.add('oculto');$('login').classList.remove('oculto');$('erroLogin').textContent=senha?'Senha incorreta.':''}else $('erro').textContent=e.message}
 }
 const data=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
@@ -117,10 +127,14 @@ function desenhar(){
   const soma=a=>a.reduce((s,p)=>s+p.subtotal,0);
   $('kpis').innerHTML=[[ativos.length,'Pedidos'],[ativos.filter(p=>p.status==='aguardando').length,'Aguardando'],[pagos.length,'Pagos'],[brl(soma(pagos)),'Recebido'],[brl(soma(ativos.filter(p=>p.status==='aguardando'))),'A receber']]
     .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
-  const m={};
-  for(const p of ativos)for(const i of p.itens){const k=i.nome+'|'+i.t;m[k]=m[k]||{nome:i.nome,t:i.t,ag:0,pg:0};(p.status==='aguardando'?m[k].ag+=i.q:m[k].pg+=i.q)}
-  const linhas=Object.values(m).sort((a,b)=>a.nome.localeCompare(b.nome)||a.t.localeCompare(b.t));
-  $('prod').innerHTML=linhas.length?`<thead><tr><th>Produto</th><th>Tamanho</th><th>Pagas</th><th>Aguardando</th><th>Total</th></tr></thead><tbody>${linhas.map(l=>`<tr><td>${esc(l.nome)}</td><td>${esc(l.t==='UN'?'Único':l.t)}</td><td>${l.pg}</td><td>${l.ag}</td><td><b>${l.pg+l.ag}</b></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="vazio">Nenhum pedido ainda.</td></tr></tbody>';
+  const m={},chave=(id,t)=>id+'|'+t,linha=(id,t,nome)=>m[chave(id,t)]=m[chave(id,t)]||{nome:nome||(catalogo[id]||{}).nome||id,t,mov:0,ent:0,pg:0,ag:0};
+  for(const[id,c]of Object.entries(catalogo))for(const t of c.tams)linha(id,t,c.nome);
+  for(const x of movs)linha(x.produto,x.tam).mov+=x.qtd;
+  for(const p of ativos)for(const i of p.itens){const l=linha(i.id,i.t,i.nome);if(p.status==='entregue')l.ent+=i.q;else if(p.status==='pago')l.pg+=i.q;else l.ag+=i.q}
+  const linhas=Object.values(m).map(l=>({...l,mao:l.mov-l.ent,livre:l.mov-l.ent-l.pg-l.ag}));
+  $('prod').innerHTML=`<thead><tr><th>Produto</th><th>Tamanho</th><th>Na mão</th><th>Pagas a entregar</th><th>Aguardando</th><th>Entregues</th><th>Livre</th></tr></thead><tbody>${linhas.map(l=>`<tr><td>${esc(l.nome)}</td><td>${esc(l.t==='UN'?'Único':l.t)}</td><td>${l.mao}</td><td>${l.pg}</td><td>${l.ag}</td><td>${l.ent}</td><td><b class="${l.livre<0?'erro':''}">${l.livre<0?'Falta '+(-l.livre):l.livre}</b></td></tr>`).join('')}</tbody>`;
+  const nomeP=id=>(catalogo[id]||{}).nome||id;
+  $('movs').innerHTML=movs.length?`<thead><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Obs</th><th></th></tr></thead><tbody>${movs.slice(0,200).map(x=>`<tr><td data-l="Data">${data(x.criado)}</td><td data-l="Produto">${esc(nomeP(x.produto))}${x.tam!=='UN'?' '+esc(x.tam):''}</td><td data-l="Qtd" class="n"><b class="${x.qtd<0?'erro':'ok'}">${x.qtd>0?'+':''}${x.qtd}</b></td><td data-l="Obs">${esc(x.obs)}</td><td><button type="button" class="mini" data-apagar="${x.id}">Desfazer</button></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="vazio">Nenhum lançamento ainda.</td></tr></tbody>';
   desenharVend(pagos);
   const fs=$('fStatus').value,fe=$('fEnt').value,q=$('busca').value.trim().toLowerCase();
   const vis=pedidos.filter(p=>(!fs||p.status===fs)&&(!fe||p.entrega===fe)&&(!q||[p.num,p.nome,p.ig,p.cupom,p.tel].join(' ').toLowerCase().includes(q)));
@@ -174,6 +188,25 @@ $('vend').addEventListener('click',async e=>{
     if(b.dataset.ativo)await api('/api/admin/vendedores',{method:'POST',body:JSON.stringify({acao:'ativo',codigo:b.dataset.ativo,ativo:b.dataset.para==='1'})});
     carregar();
   }catch(err){$('erro').textContent=err.message}
+});
+function preencherProd(){
+  if($('eProd').options.length)return;
+  $('eProd').innerHTML=Object.entries(catalogo).map(([id,c])=>`<option value="${esc(id)}">${esc(c.nome)}</option>`).join('');preencherTam();
+}
+function preencherTam(){const c=catalogo[$('eProd').value];$('eTam').innerHTML=(c?c.tams:[]).map(t=>`<option value="${esc(t)}">${t==='UN'?'Tamanho único':esc(t)}</option>`).join('')}
+$('eProd').addEventListener('change',preencherTam);
+$('formE').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const q=Math.trunc(Number($('eQtd').value))*Number($('eTipo').value);
+  try{await api('/api/admin/estoque',{method:'POST',body:JSON.stringify({produto:$('eProd').value,tam:$('eTam').value,qtd:q,obs:$('eObs').value})});
+    $('eQtd').value=1;$('eObs').value='';$('erro').textContent='';carregar()}
+  catch(err){$('erro').textContent='Não foi possível lançar: '+err.message}
+});
+$('movs').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-apagar]');if(!b)return;
+  b.disabled=true;
+  try{await api('/api/admin/estoque',{method:'POST',body:JSON.stringify({acao:'apagar',id:b.dataset.apagar})});carregar()}
+  catch(err){b.disabled=false;$('erro').textContent=err.message}
 });
 $('login').addEventListener('submit',e=>{e.preventDefault();senha=$('senha').value;try{sessionStorage.setItem('np-senha',senha)}catch(_){}carregar()});
 $('sair').addEventListener('click',()=>{senha='';try{sessionStorage.removeItem('np-senha')}catch(_){}location.reload()});
