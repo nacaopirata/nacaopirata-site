@@ -1,3 +1,7 @@
 /admin/*
   X-Robots-Tag: noindex
   Cache-Control: no-store
+
+/gestao/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store

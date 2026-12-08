@@ -42,3 +42,9 @@ A tabela `estoque_mov` é criada sozinha no primeiro acesso.
 Camisetas: Ras. Lenços: Repet (campo `forn` no `_catalogo.js`).
 Pedir = pré-venda (pagas + aguardando) − na mão + extra. O extra fica salvo no navegador.
 "Copiar pedido" gera o texto para mandar ao fornecedor. "Registrar chegada do lote" lança tudo como entrada no estoque.
+
+## Sistema de gestão (/gestao)
+É o sistema "Nação Pirata Gestão" (antes um artifact), agora em loja.nacaopirata.com/gestao, com a mesma senha.
+Os dados ficam na tabela `docs` do D1 (criada e preenchida com o catálogo antigo no primeiro acesso).
+Pedidos do site com status Pago ou Entregue aparecem sozinhos em Vendas (id `site-NP-xxxx`), com o vendedor achado pelo cupom.
+O SKU de cada produto do site vem do campo `sku` do `_catalogo.js` + tamanho. /admin redireciona para /gestao.

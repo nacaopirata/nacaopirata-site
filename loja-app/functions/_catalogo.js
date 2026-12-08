@@ -1,13 +1,13 @@
 // Preços que valem no servidor. Mantenha igual à lista PRODUTOS do index.html.
 export const CATALOGO = {
-  'len-nap': { nome: 'Lenço Nação Pirata', preco: 79.9, tams: ['UN'], forn: 'Repet' },
-  'len-fut': { nome: 'Lenço O Futuro Não Demora', preco: 79.9, tams: ['UN'], forn: 'Repet' },
-  'len-omd': { nome: 'Lenço O Mundo Dá Voltas', preco: 79.9, tams: ['UN'], forn: 'Repet' },
-  'len-pe': { nome: 'Lenço Pirataria Pernambuco', preco: 79.9, tams: ['UN'], forn: 'Repet' },
-  'len-sul': { nome: 'Lenço Sulamericano', preco: 79.9, tams: ['UN'], forn: 'Repet' },
-  'len-bs': { nome: 'Lenço BaianaSystem 2009', preco: 79.9, tams: ['UN'], forn: 'Repet' },
-  'cam-pe': { nome: 'Camiseta Máscara Pernambuco', preco: 99.9, tams: ['P', 'M', 'G', 'GG'], forn: 'Ras' },
-  'cam-reg': { nome: 'Camiseta Máscara Reggae', preco: 99.9, tams: ['P', 'M', 'G', 'GG'], forn: 'Ras' },
+  'len-nap': { nome: 'Lenço Nação Pirata', preco: 79.9, tams: ['UN'], forn: 'Repet', sku: 'LEN-NAP' },
+  'len-fut': { nome: 'Lenço O Futuro Não Demora', preco: 79.9, tams: ['UN'], forn: 'Repet', sku: 'LEN-FUT' },
+  'len-omd': { nome: 'Lenço O Mundo Dá Voltas', preco: 79.9, tams: ['UN'], forn: 'Repet', sku: 'LEN-OMD' },
+  'len-pe': { nome: 'Lenço Pirataria Pernambuco', preco: 79.9, tams: ['UN'], forn: 'Repet', sku: 'LEN-PER' },
+  'len-sul': { nome: 'Lenço Sulamericano', preco: 79.9, tams: ['UN'], forn: 'Repet', sku: 'LEN-SUL' },
+  'len-bs': { nome: 'Lenço BaianaSystem 2009', preco: 79.9, tams: ['UN'], forn: 'Repet', sku: 'LEN-BS' },
+  'cam-pe': { nome: 'Camiseta Máscara Pernambuco', preco: 99.9, tams: ['P', 'M', 'G', 'GG'], forn: 'Ras', sku: 'CAM-MPE' },
+  'cam-reg': { nome: 'Camiseta Máscara Reggae', preco: 99.9, tams: ['P', 'M', 'G', 'GG'], forn: 'Ras', sku: 'CAM-MRG' },
 };
 export const ENTREGAS = ['jp', 'ol', 'envio'];
 export const STATUS = ['aguardando', 'pago', 'entregue', 'cancelado'];
