@@ -1,6 +1,7 @@
 import { autorizado, negado, json } from '../../_catalogo.js';
 import { migrarLoja, mapaSkus } from '../../_produtos.js';
 import { SEMENTE } from './_semente.js';
+import { garantirColuna } from '../admin/frete.js';
 
 // Banco de documentos do sistema de gestão (mesmo formato do sistema antigo).
 const COLS = ['categorias', 'fechamentos', 'fotos', 'produtos', 'movs', 'vendas', 'vendedores', 'config', 'membros'];
@@ -23,9 +24,10 @@ export async function onRequestGet({ request, env }) {
   const { results } = await env.DB.prepare('SELECT col, id, data FROM docs').all();
   const docs = {};
   for (const r of results) (docs[r.col] = docs[r.col] || []).push({ id: r.id, ...JSON.parse(r.data) });
+  await garantirColuna(env);
   const ped = await env.DB.prepare('SELECT * FROM pedidos ORDER BY id DESC LIMIT 5000').all();
   const skus = await mapaSkus(env);
-  return json({ docs, pedidos: ped.results.map(p => ({ ...p, itens: JSON.parse(p.itens || '[]') })), skus });
+  return json({ docs, pedidos: ped.results.map(p => ({ ...p, itens: JSON.parse(p.itens || '[]'), frete: p.frete ? JSON.parse(p.frete) : null })), skus });
 }
 
 export async function onRequestPost({ request, env }) {

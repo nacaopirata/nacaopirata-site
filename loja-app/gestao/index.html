@@ -363,6 +363,30 @@ let DADOS={docs:null,pedidos:[],skus:{}};
 const FP={st:'',q:''};
 const ENT={jp:'Retirada João Pessoa · 08/01',ol:'Retirada Olinda · 22/01',envio:'Envio'};
 const STP={aguardando:'Aguardando pagamento',pago:'Pago',entregue:'Entregue',cancelado:'Cancelado'};
+/* frete dos pedidos de envio */
+function etapa(p){if(p.entrega!=='envio'||p.status==='cancelado')return null;const f=p.frete||{};
+  if(p.status==='entregue')return['Entregue','ok'];if(f.postadoEm||f.rastreio)return['Postado','neu'];if(f.pago)return['Pronto para postar','low'];if((f.opcoes||[]).length)return['Aguardando frete','low'];return['Falta cotar','out']}
+const rastreioUrl=c=>'https://www.melhorrastreio.com.br/rastreio/'+encodeURIComponent(c);
+const optFrete=(f,i)=>{const o=(f.opcoes||[])[i]||{};return`<div class="fg" style="align-items:end"><label>Opção ${i+1}: transportadora e serviço<input type="text" id="fs${i}" value="${esc(o.servico||'')}" placeholder="${i?'LATAM éFácil':'Loggi Ponto'}"></label><label>Valor (R$)<input type="text" inputmode="decimal" id="fv${i}" value="${o.valor?String(o.valor).replace('.',','):''}" placeholder="${i?'29,12':'15,57'}"></label><label>Prazo<input type="text" id="fz${i}" value="${esc(o.prazo||'')}" placeholder="${i?'2 dias':'14 dias'}"></label><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="radio" name="fesc" value="${i}"${f.escolhida===i?' checked':''}>Cliente escolheu</label></div>`};
+function lerOpcoes(){return[0,1].map(i=>({servico:val('fs'+i),valor:num(val('fv'+i).replace(',','.')),prazo:val('fz'+i)})).filter(o=>o.servico||o.valor)}
+function msgFrete(p){const os=lerOpcoes();if(!os.length)return'';return`Oi, ${String(p.nome||'').split(' ')[0]}! Opções de frete para o CEP ${p.cep}:\n`+os.map((o,i)=>`${i+1}) ${o.servico}: ${brl(o.valor)}${o.prazo?', '+o.prazo:''}`).join('\n')+`\nMe diz qual prefere que eu te mando o Pix do frete.`}
+function dFrete(n){const p=DADOS.pedidos.find(x=>x.num===n);if(!p)return;const f=p.frete||{};
+  openDlg(`<h2>Frete do pedido ${esc(n)}</h2>
+    <p class="mute" style="margin:0">${esc(p.nome)} · ${esc(p.cep)} · ${esc(p.endereco)} · ${esc(p.cidade)}/${esc(p.uf)}</p>
+    <div class="banner" style="margin:0">Lenço embalado: <b>20 × 11 × 2 cm, 0,2 kg</b>. Seguro: valor do produto, <b>${brl(p.subtotal)}</b>.</div>
+    <fieldset class="loja"><legend>Cotação</legend>${optFrete(f,0)}${optFrete(f,1)}
+      <div class="act" style="justify-content:flex-start;margin:0"><button type="button" class="btn sm" data-a="copfrete" data-id="${esc(n)}">Copiar mensagem com as opções</button></div></fieldset>
+    <fieldset class="loja"><legend>Pagamento e postagem</legend>
+      <div class="fg" style="align-items:end"><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="fpg"${f.pago?' checked':''}>Frete pago</label><label>Pago em<input type="date" id="fpe" value="${esc(f.pagoEm||'')}"></label><label>Postado em<input type="date" id="fpo" value="${esc(f.postadoEm||'')}"></label></div>
+      <label>Código de rastreio<input type="text" id="frt" value="${esc(f.rastreio||'')}" placeholder="Cole o código da etiqueta"></label>
+      ${f.rastreio?`<a href="${rastreioUrl(f.rastreio)}" target="_blank" rel="noopener" class="mute">Acompanhar a entrega</a>`:''}
+      <label>Observação<input type="text" id="fob" value="${esc(f.obs||'')}" placeholder="Ex.: etiqueta impressa na papelaria"></label></fieldset>
+    <p class="mute" style="margin:0;font-size:12.5px">Quando a cliente receber, mude o pedido para <b>Entregue</b> na lista.</p>`,async()=>{
+    const opcoes=lerOpcoes(),r=document.querySelector('input[name="fesc"]:checked');let escolhida=r?Number(r.value):null;
+    const iv=[0,1].map(i=>val('fs'+i)||val('fv'+i)?i:-1).filter(i=>i>=0);escolhida=escolhida!==null&&iv.includes(escolhida)?iv.indexOf(escolhida):null;
+    const pago=$('#fpg').checked;let pagoEm=val('fpe');if(pago&&!pagoEm)pagoEm=hoje();
+    await api('/api/admin/frete',{method:'POST',body:JSON.stringify({num:n,frete:{opcoes,escolhida,pago,pagoEm,postadoEm:val('fpo'),rastreio:val('frt'),obs:val('fob')}})});
+    await puxar();toast('Frete do pedido '+n+' salvo')});dlg.onclick=dlg.onchange=null}
 const LOGIN=()=>`<div style="max-width:340px;margin:14vh auto"><form id="flogin" class="card" style="display:flex;flex-direction:column;gap:12px"><h1>Entrar</h1><input type="password" id="fsenha" placeholder="Senha" aria-label="Senha" autocomplete="current-password"><button class="btn pri">Entrar</button><div class="err" role="alert">${esc(erroLogin)}</div></form></div>`;
 const wa=t=>{let n=String(t).replace(/\D/g,'');if(n.length<=11)n='55'+n;return 'https://wa.me/'+n};
 async function api(url,opt={}){const r=await fetch(url,{...opt,headers:{'content-type':'application/json','x-senha':SENHA}});const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));if(!r.ok)throw Object.assign(new Error(j.erro||'Erro'),{status:r.status});return j}
@@ -399,18 +423,19 @@ function vPedidos(){
   <div class="kpis"><div class="kpi"><small>Aguardando pagamento</small><div class="v">${ag.length}</div><small>${brl(soma(ag))} a receber</small></div>
     <div class="kpi"><small>Pagos</small><div class="v">${pg.length}</div><small>${brl(soma(pg))} recebido</small></div>
     <div class="kpi"><small>Retirada João Pessoa</small><div class="v">${ativos.filter(p=>p.entrega==='jp').length}</div><small>show de 08/01</small></div>
-    <div class="kpi"><small>Retirada Olinda</small><div class="v">${ativos.filter(p=>p.entrega==='ol').length}</div><small>show de 22/01 · ${ativos.filter(p=>p.entrega==='envio').length} por envio</small></div></div>
+    <div class="kpi"><small>Retirada Olinda</small><div class="v">${ativos.filter(p=>p.entrega==='ol').length}</div><small>show de 22/01</small></div>
+    <div class="kpi"><small>Envios</small><div class="v">${ativos.filter(p=>p.entrega==='envio').length}</div><small>${(()=>{const c={};ativos.forEach(p=>{const e=etapa(p);if(e)c[e[0]]=(c[e[0]]||0)+1});return['Falta cotar','Aguardando frete','Pronto para postar'].filter(k=>c[k]).map(k=>c[k]+' '+k.toLowerCase()).join(' · ')||'tudo em dia'})()}</small></div></div>
   <div class="tools"><select id="fpst" aria-label="Status"><option value="">Todos os status</option>${Object.entries(STP).map(([k,v])=>`<option value="${k}"${k===FP.st?' selected':''}>${v}</option>`).join('')}</select>
     <input type="text" id="fpq" placeholder="Buscar nome, número, @ ou cupom" value="${esc(FP.q)}" aria-label="Buscar"></div>
   <div class="tw"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th>Entrega</th><th>Pagamento</th><th class="n">Total</th><th>Status</th><th></th></tr></thead><tbody>
   ${vis.map(p=>`<tr><td><b>${esc(p.num)}</b><div class="mute">${dia(new Date(new Date(p.criado).getTime()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10))}</div></td>
     <td>${esc(p.nome)}<div class="mute"><a href="${wa(p.tel)}" target="_blank" rel="noopener" style="color:inherit">${esc(p.tel)}</a> · <a href="https://instagram.com/${esc(String(p.ig).replace(/^@/,''))}" target="_blank" rel="noopener" style="color:inherit">${esc(p.ig)}</a> · ${esc(p.cidade)}/${esc(p.uf)}</div></td>
     <td style="white-space:normal;min-width:200px">${esc(itens(p))}</td>
-    <td>${esc(ENT[p.entrega]||p.entrega)}${p.entrega==='envio'?`<div class="mute">${esc(p.cep)} · ${esc(p.endereco)}</div>`:''}${p.obs?`<div class="mute">${esc(p.obs)}</div>`:''}</td>
+    <td>${esc(ENT[p.entrega]||p.entrega)}${p.entrega==='envio'?`<div class="mute">${esc(p.cep)} · ${esc(p.endereco)}</div>`:''}${(e=>e?`<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="pill ${e[1]}">${e[0]}</span><button class="btn sm" data-a="frete" data-id="${esc(p.num)}">Frete</button>${p.frete&&p.frete.rastreio?`<a href="${rastreioUrl(p.frete.rastreio)}" target="_blank" rel="noopener" class="mute">rastrear</a>`:''}</div>`:'')(etapa(p))}${p.obs?`<div class="mute">${esc(p.obs)}</div>`:''}</td>
     <td>${p.pagamento==='cartao'?'Cartão (link na DM)':'Pix'}${p.cupom?`<div class="mute">Cupom ${esc(p.cupom)}</div>`:''}</td>
-    <td class="n">${brl(p.subtotal)}${p.entrega==='envio'?'<div class="mute">+ frete</div>':''}</td>
+    <td class="n">${brl(p.subtotal)}${p.entrega==='envio'?(f=>{const o=f&&f.escolhida!=null?(f.opcoes||[])[f.escolhida]:null;return`<div class="mute">${o?'+ '+brl(o.valor)+' de frete':'+ frete'}</div>`})(p.frete):''}</td>
     <td><select data-num="${esc(p.num)}" aria-label="Status de ${esc(p.num)}">${Object.entries(STP).map(([k,v])=>`<option value="${k}"${k===p.status?' selected':''}>${v}</option>`).join('')}</select></td><td><button class="btn sm" data-a="delped" data-id="${esc(p.num)}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Nenhum pedido com esse filtro.</td></tr>'}</tbody></table></div>`}
-function csvPed(){return[['Pedido','Data','Status','Nome','WhatsApp','Instagram','Cidade','UF','Entrega','CEP','Endereço','Obs','Pagamento','Cupom','Itens','Total'],...DADOS.pedidos.map(p=>[p.num,p.criado.slice(0,10),STP[p.status],p.nome,p.tel,p.ig,p.cidade,p.uf,ENT[p.entrega],p.cep,p.endereco,p.obs,p.pagamento,p.cupom,p.itens.map(i=>i.q+'x '+i.nome+(i.t!=='UN'?' '+i.t:'')).join('; '),String(p.subtotal).replace('.',',')])]}
+function csvPed(){return[['Pedido','Data','Status','Nome','WhatsApp','Instagram','Cidade','UF','Entrega','CEP','Endereço','Obs','Pagamento','Cupom','Itens','Total','Frete','Valor do frete','Frete pago','Postado em','Rastreio'],...DADOS.pedidos.map(p=>[p.num,p.criado.slice(0,10),STP[p.status],p.nome,p.tel,p.ig,p.cidade,p.uf,ENT[p.entrega],p.cep,p.endereco,p.obs,p.pagamento,p.cupom,p.itens.map(i=>i.q+'x '+i.nome+(i.t!=='UN'?' '+i.t:'')).join('; '),String(p.subtotal).replace('.',','),...(f=>{const o=f.escolhida!=null?(f.opcoes||[])[f.escolhida]:null;return[o?o.servico:'',o?String(o.valor).replace('.',','):'',f.pago?'sim':'',f.postadoEm||'',f.rastreio||'']})(p.frete||{})])]}
 document.addEventListener('submit',e=>{if(e.target.id!=='flogin')return;e.preventDefault();SENHA=$('#fsenha').value;try{sessionStorage.setItem('np-senha',SENHA)}catch(_){}erroLogin='';puxar()});
 document.addEventListener('change',async e=>{const s=e.target.closest('select[data-num]');if(!s)return;s.disabled=true;
   try{await api('/api/admin/status',{method:'POST',body:JSON.stringify({num:s.dataset.num,status:s.value})});toast(s.dataset.num+': '+STP[s.value]);await puxar()}
@@ -634,6 +659,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='link')return copia('https://loja.nacaopirata.com/?ref='+id);
   if(a==='sair'){try{sessionStorage.removeItem('np-senha')}catch(_){}return location.reload()}
   if(a==='atualizar')return puxar();
+  if(a==='copfrete'){const p=DADOS.pedidos.find(x=>x.num===id),m=p&&msgFrete(p);if(!m)return toast('Preencha ao menos uma opção de frete.');return navigator.clipboard.writeText(m).then(()=>toast('Mensagem copiada. Cole na DM da cliente.'),()=>toast('O navegador bloqueou a cópia. Tente de novo.'))}
   if(a==='restaurar'){b.disabled=true;return api('/api/gestao/docs',{method:'POST',body:JSON.stringify({op:'restaurar',col:'produtos'})}).then(puxar).then(()=>toast('Produtos restaurados'),e=>{b.disabled=false;toast(e.message)})}if(a==='csv-ped')return planilha('pedidos-site',csvPed());
   if(a==='acerto')return dAcerto(id);
   if(a==='termo')return copia(termo(id));
@@ -642,7 +668,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='varq'){F.arq=!F.arq;return render()}
   if(a==='mesatual'){F.vde=F.vate='';return render()}
   if(!db)return toast('Sem conexão com os dados.');
-  ({delvend:()=>dDelVend(id),delmov:()=>dDelMov(id),delvenda:()=>dDelVenda(id),delcat:()=>dDelCat(id),delped:()=>dDelPedido(id),prod:()=>dProd(id,b.dataset.cat),cat:dCat,dup:()=>dProd('',null,id),delprod:()=>dDelProd(id),arq:()=>dArq(id),fecharmes:dFecharMes,reabrir:dReabrir,entrada:dEntrada,transf:()=>dTransf(),ajuste:dAjuste,venda:dVenda,devolver:()=>dDevolver(id),vend:()=>dVend(id),cfg:dCfg,
+  ({delvend:()=>dDelVend(id),delmov:()=>dDelMov(id),delvenda:()=>dDelVenda(id),delcat:()=>dDelCat(id),delped:()=>dDelPedido(id),frete:()=>dFrete(id),prod:()=>dProd(id,b.dataset.cat),cat:dCat,dup:()=>dProd('',null,id),delprod:()=>dDelProd(id),arq:()=>dArq(id),fecharmes:dFecharMes,reabrir:dReabrir,entrada:dEntrada,transf:()=>dTransf(),ajuste:dAjuste,venda:dVenda,devolver:()=>dDevolver(id),vend:()=>dVend(id),cfg:dCfg,
     consig:()=>{const v=S.vends.find(x=>x.id===id);dTransf(v?v.polo:'mossoro','v:'+id)},receber:()=>{const v=S.vends.find(x=>x.id===id);dTransf('v:'+id,v?v.polo:'mossoro')}}[a]||(()=>{}))()});
 $('#main').addEventListener('input',e=>{const t=e.target;
   if(t.id==='fpc'){const x=t.value.trim().toLowerCase(),c=catIds().find(c=>catNome(c).toLowerCase()===x);if(c&&c!==F.pcat){F.pcat=c;render()}else if(!x&&F.pcat){F.pcat='';render()}}

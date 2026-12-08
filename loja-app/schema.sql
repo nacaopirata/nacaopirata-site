@@ -8,5 +8,6 @@ CREATE TABLE IF NOT EXISTS pedidos (
   entrega TEXT, cep TEXT, endereco TEXT, obs TEXT,
   pagamento TEXT, cupom TEXT,
   itens TEXT NOT NULL,
-  subtotal REAL NOT NULL
+  subtotal REAL NOT NULL,
+  frete TEXT
 );
