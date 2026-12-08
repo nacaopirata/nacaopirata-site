@@ -57,3 +57,4 @@ O SKU de cada produto do site vem do campo `sku` do `_catalogo.js` + tamanho. /a
 
 ## Aviso no Telegram
 Segredo `TG_TOKEN` (token do bot do BotFather). O chat é descoberto sozinho depois do /start no bot e fica em docs config/telegram. Botão "Testar aviso do Telegram" em Pedidos do site.
+Depois de cadastrar ou trocar um segredo, é preciso publicar de novo (Deployments → lista "All deployments" → ⋯ na linha → Retry deployment, ou qualquer commit novo no branch loja).
