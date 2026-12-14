@@ -9,8 +9,8 @@ export const CATALOGO = {
   'cam-pe': { nome: 'Camiseta Máscara Pernambuco', preco: 99.9, tams: ['P', 'M', 'G', 'GG'], forn: 'Ras', sku: 'CAM-MPE' },
   'cam-reg': { nome: 'Camiseta Máscara Reggae', preco: 99.9, tams: ['P', 'M', 'G', 'GG'], forn: 'Ras', sku: 'CAM-MRG' },
 };
-// Fim da pré-venda: 13/12 às 23:59 (Brasília). Mantenha igual ao FIM do index.html.
-export const PREVENDA_FIM = Date.parse('2026-12-14T02:59:59Z');
+// Fim da pré-venda: 24/12 às 23:59 (Brasília). Mantenha igual ao FIM do index.html.
+export const PREVENDA_FIM = Date.parse('2026-12-25T02:59:59Z');
 export const ENTREGAS = ['jp', 'ol', 'envio'];
 export const STATUS = ['aguardando', 'pago', 'entregue', 'cancelado'];
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });

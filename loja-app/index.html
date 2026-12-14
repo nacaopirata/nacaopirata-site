@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loja Nação Pirata</title>
-<meta name="description" content="Lenços e camisetas da Nação Pirata. Pré-venda até 13/12, com retirada nos shows de João Pessoa e Olinda ou envio.">
+<meta name="description" content="Lenços e camisetas da Nação Pirata. Pré-venda até 24/12, com retirada nos shows de João Pessoa e Olinda ou envio.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Loja Nação Pirata · Pré-venda">
-<meta property="og:description" content="Lenços e camisetas. Pré-venda até 13/12, retirada no Miçanga em João Pessoa (08/01) e no Enquanto Isso na Sala da Justiça em Olinda (22/01), ou envio.">
+<meta property="og:description" content="Lenços e camisetas. Pré-venda até 24/12, retirada no Miçanga em João Pessoa (08/01) e no Enquanto Isso na Sala da Justiça em Olinda (22/01), ou envio.">
 <meta property="og:image" content="https://loja.nacaopirata.com/og2.jpg">
 <meta property="og:url" content="https://loja.nacaopirata.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -188,8 +188,8 @@ legend{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--
 {
 const IG='https://ig.me/m/nacaopirata';
 const PIX='nacaopiratabs@gmail.com';
-// Fim da pré-venda: 13/12 às 23:59 (horário de Brasília). Mantenha igual ao PREVENDA_FIM de functions/_catalogo.js.
-const FIM=Date.parse('2026-12-14T02:59:59Z');const ABERTA=()=>Date.now()<FIM;
+// Fim da pré-venda: 24/12 às 23:59 (horário de Brasília). Mantenha igual ao PREVENDA_FIM de functions/_catalogo.js.
+const FIM=Date.parse('2026-12-25T02:59:59Z');const ABERTA=()=>Date.now()<FIM;
 const PREVIA=location.protocol==='file:'||!/nacaopirata\.com$|\.pages\.dev$|^localhost$|^127\./.test(location.hostname);
 let PRODUTOS=[
   {id:'len-nap',cat:'LEN',nome:'Lenço Nação Pirata',preco:79.9,tams:['UN'],fotos:['len-nap-1']},
@@ -235,7 +235,7 @@ const card=p=>`<a class="card" href="#produto-${p.id}"><div class="tile"><span c
 function home(){
   const lista=PRODUTOS.filter(p=>filtro==='todos'||p.cat===filtro);
   const f=[['todos','Todos',PRODUTOS.length],...CATS.map(c=>[c.id,c.nome,PRODUTOS.filter(p=>p.cat===c.id).length]).filter(x=>x[2])];
-  $('app').innerHTML=`<div class="wrap"><h1 class="sr">Loja Nação Pirata</h1><div class="barra" role="group" aria-label="Filtrar">${f.map(([k,n,c])=>`<button class="pill" type="button" data-f="${k}" aria-pressed="${filtro===k}">${n} (${c})</button>`).join('')}<span class="sp"></span>${ABERTA()?'<span class="alerta">Pré-venda até 13/12</span>':'<span class="alerta" style="animation:none">Pré-venda encerrada</span>'}</div>
+  $('app').innerHTML=`<div class="wrap"><h1 class="sr">Loja Nação Pirata</h1><div class="barra" role="group" aria-label="Filtrar">${f.map(([k,n,c])=>`<button class="pill" type="button" data-f="${k}" aria-pressed="${filtro===k}">${n} (${c})</button>`).join('')}<span class="sp"></span>${ABERTA()?'<span class="alerta">Pré-venda até 24/12</span>':'<span class="alerta" style="animation:none">Pré-venda encerrada</span>'}</div>
     <div class="grade">${lista.map(card).join('')}</div></div>`;
 }
 

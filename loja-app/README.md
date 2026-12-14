@@ -50,7 +50,7 @@ Pedidos do site com status Pago ou Entregue aparecem sozinhos em Vendas (id `sit
 O SKU de cada produto do site vem do campo `sku` do `_catalogo.js` + tamanho. /admin redireciona para /gestao.
 
 ## Auditoria (08/12)
-- Pré-venda fecha sozinha em 13/12 23:59 (Brasília): `FIM` no index.html e `PREVENDA_FIM` no functions/_catalogo.js. Para a próxima pré-venda, mude as duas datas e o texto "Pré-venda até 13/12".
+- Pré-venda fecha sozinha em 24/12 23:59 (Brasília): `FIM` no index.html e `PREVENDA_FIM` no functions/_catalogo.js. Para a próxima pré-venda, mude as duas datas e o texto "Pré-venda até 24/12".
 - Preço de produto fica em dois lugares: PRODUTOS (index.html) e CATALOGO (functions/_catalogo.js). O servidor usa o do CATALOGO.
 - Senha errada espera 1 s. Painel antigo /admin removido (redireciona para /gestao).
 - og.jpg é a imagem de prévia do link.
